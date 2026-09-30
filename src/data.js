@@ -110,6 +110,7 @@ export const skills = {
 export const projects = [
   {
     slug: 'ace-renewtech',
+    cardImage: '/projects/ace-renewtech.svg',
     title: 'ACE Renewtech',
     meta: 'Solar EPC · Multi-region SEO',
     tech: ['Technical SEO', 'Keyword mapping', 'Schema markup'],
@@ -122,6 +123,7 @@ export const projects = [
   },
   {
     slug: 'nagman-instruments',
+    cardImage: '/projects/nagman-instruments.svg',
     title: 'Nagman Instruments',
     meta: 'Calibration instruments · B2B SEO',
     tech: ['Technical SEO', 'Information architecture', 'Schema markup'],
@@ -134,6 +136,7 @@ export const projects = [
   },
   {
     slug: 'gandhimathi-constructions',
+    cardImage: '/projects/gandhimathi-constructions.svg',
     title: 'Gandhimathi Constructions',
     meta: 'Residential construction · Local SEO',
     tech: ['Local SEO', 'Content strategy', 'Schema markup'],
@@ -146,6 +149,7 @@ export const projects = [
   },
   {
     slug: 'ponjesly-hospitals',
+    cardImage: '/projects/ponjesly-hospitals.svg',
     title: 'Ponjesly Hospitals',
     meta: 'Super speciality hospital · E-E-A-T',
     tech: ['YMYL', 'E-E-A-T', 'Local SEO'],
@@ -158,6 +162,7 @@ export const projects = [
   },
   {
     slug: 'sai-marriage-catering',
+    cardImage: '/projects/sai-marriage-catering.svg',
     title: 'Sai Marriage Catering',
     meta: 'Wedding catering · Local SEO',
     tech: ['Local SEO', 'Content strategy', 'Conversion'],

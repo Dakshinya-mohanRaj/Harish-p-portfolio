@@ -187,6 +187,7 @@ const Projects = ({ onSelect }) => {
   const hidden = projects.length - PREVIEW;
 
   const thumb = (p) => {
+    if (p.cardImage) return p.cardImage;
     const report = getReport(p);
     const first = report && report.find((s) => s.images.length)?.images[0];
     return first

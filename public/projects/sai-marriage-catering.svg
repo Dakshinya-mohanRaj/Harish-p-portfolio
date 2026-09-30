@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Catering cloche and plated food">
+  <defs>
+    <linearGradient id="saiBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b1c22"/><stop offset="1" stop-color="#160f13"/>
+    </linearGradient>
+    <linearGradient id="saiDome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3a0e2"/><stop offset="0.55" stop-color="#a349bd"/><stop offset="1" stop-color="#6d2a83"/>
+    </linearGradient>
+    <linearGradient id="saiPlate" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f2e9d8"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#d8cdb8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#saiBg)"/>
+  <g opacity="0.4" fill="#8b38a4">
+    <circle cx="200" cy="200" r="140" opacity="0.08"/>
+  </g>
+  <g>
+    <ellipse cx="200" cy="298" rx="104" ry="20" fill="#2a1a20"/>
+    <ellipse cx="200" cy="292" rx="104" ry="19" fill="url(#saiPlate)"/>
+    <ellipse cx="200" cy="290" rx="78" ry="13" fill="#efe4d0"/>
+    <path d="M200 274a74 74 0 0 1 74-66v62z" fill="url(#saiDome)"/>
+    <path d="M200 274a74 74 0 0 0-74-66v62z" fill="#8b38a4"/>
+    <ellipse cx="200" cy="272" rx="76" ry="9" fill="#5e2170"/>
+    <circle cx="200" cy="196" r="9" fill="#c471e0"/>
+    <rect x="196" y="200" width="8" height="10" rx="4" fill="#c471e0"/>
+    <path d="M158 232a42 42 0 0 1 14-24" stroke="#e7c9f2" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.7"/>
+  </g>
+  <g stroke="#c9bfae" stroke-width="7" stroke-linecap="round" opacity="0.9">
+    <path d="M76 176v96M66 176v22M86 176v22M64 272h24"/>
+  </g>
+  <g stroke="#c9bfae" stroke-width="7" stroke-linecap="round" opacity="0.9">
+    <path d="M324 176v96M314 176v22M334 176v22M312 272h24"/>
+  </g>
+  <g fill="#e7c9f2" opacity="0.85">
+    <circle cx="200" cy="104" r="4.5"/>
+    <circle cx="176" cy="122" r="3.5"/>
+    <circle cx="224" cy="122" r="3.5"/>
+    <circle cx="188" cy="146" r="3"/>
+    <circle cx="214" cy="144" r="3"/>
+  </g>
+  <g fill="none" stroke="#8b38a4" stroke-width="4" stroke-linecap="round" opacity="0.55">
+    <path d="M140 118c-9-11-9-22 0-32M260 118c9-11 9-22 0-32"/>
+  </g>
+</svg>
