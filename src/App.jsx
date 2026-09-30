@@ -23,8 +23,7 @@ function useReveal(threshold = 0.15) {
       ([entry]) => {
         if (entry.isIntersecting) {
           el.classList.add('visible');
-        } else {
-          el.classList.remove('visible');
+          observer.unobserve(el);
         }
       },
       { threshold }
