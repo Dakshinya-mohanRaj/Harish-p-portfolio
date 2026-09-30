@@ -136,7 +136,7 @@ export const projects = [
   },
   {
     slug: 'gandhimathi-constructions',
-    cardImage: '/projects/gandhimathi-constructions.svg',
+    cardImage: '/projects/gandhimathi-constructions.jpg',
     title: 'Gandhimathi Constructions',
     meta: 'Residential construction · Local SEO',
     tech: ['Local SEO', 'Content strategy', 'Schema markup'],
@@ -149,7 +149,7 @@ export const projects = [
   },
   {
     slug: 'ponjesly-hospitals',
-    cardImage: '/projects/ponjesly-hospitals.svg',
+    cardImage: '/projects/ponjesly-hospitals.jpg',
     title: 'Ponjesly Hospitals',
     meta: 'Super speciality hospital · E-E-A-T',
     tech: ['YMYL', 'E-E-A-T', 'Local SEO'],
@@ -162,7 +162,7 @@ export const projects = [
   },
   {
     slug: 'sai-marriage-catering',
-    cardImage: '/projects/sai-marriage-catering.svg',
+    cardImage: '/projects/sai-marriage-catering.jpg',
     title: 'Sai Marriage Catering',
     meta: 'Wedding catering · Local SEO',
     tech: ['Local SEO', 'Content strategy', 'Conversion'],

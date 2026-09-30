@@ -11,5 +11,26 @@
     "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThjFiqsf-kQERIns8vrD0Gg_g4gUFthPKXqicImrUf0H0PivE8rezMkax4&s=10",
     "credit": "Google image thumbnail supplied by Harish",
     "note": "Only 270x170 source. Centre-cropped to 170x170 with no upscaling. Fine at 1x, soft on retina. Replace with a full-resolution image if you have the original."
+  },
+  {
+    "slug": "gandhimathi-constructions",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxoCWNS_BBFrf38bjZeSaHQP_2cyxPd-IBsKK00FwpY0d4yOHcOR7oR7c&s=10",
+    "credit": "Google image thumbnail supplied by Harish",
+    "original_size": "447x447 PNG",
+    "note": "Centre-cropped to square, resampled to 600x600, re-encoded to JPEG q85."
+  },
+  {
+    "slug": "ponjesly-hospitals",
+    "source": "data:image/jpeg;base64 (pasted directly by Harish)",
+    "credit": "Supplied by Harish",
+    "original_size": "225x225 JPEG",
+    "note": "Kept at native 225x225 - not upscaled, since scaling adds no detail. Covers the 140px slot at 1x, soft at 2x."
+  },
+  {
+    "slug": "sai-marriage-catering",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAeCjkH2ozPqHMd_aAa6_Y04uz9Vsvef2vsHvclhKMXdBMGn0wN5SvY4F2&s=10",
+    "credit": "Google image thumbnail supplied by Harish",
+    "original_size": "554x554 JPEG",
+    "note": "Resampled to 600x600, re-encoded to JPEG q85."
   }
 ]
