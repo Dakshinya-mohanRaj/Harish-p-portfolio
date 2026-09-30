@@ -1168,3 +1168,543 @@ html {
     padding: 3px 10px;
   }
 }
+
+/* ==========================================================================
+   Project details modal
+   Appended-only. No existing rule above this line was modified.
+   Reuses the template's tokens: --main-color #8b38a4, --secondary-color
+   #ABB2BF, --bg-color #0a0a0a, --font-mono, and the glassmorphism idiom
+   already used by .nav-menu.
+   ========================================================================== */
+
+.project-row.is-clickable {
+  cursor: pointer;
+}
+
+.project-row.is-clickable:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.project-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4vh 20px;
+  z-index: 2000;
+  overflow-y: auto;
+  animation: pmFade 0.22s ease;
+}
+
+@keyframes pmFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.project-modal {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: #0e0e0e;
+  border: 1px solid rgba(139, 56, 164, 0.32);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  animation: pmRise 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+@keyframes pmRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.project-modal-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 26px 14px;
+  background: #0e0e0e;
+  border-bottom: 1px solid rgba(139, 56, 164, 0.22);
+}
+
+.project-modal-headtext { min-width: 0; }
+
+.project-modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.25;
+}
+
+.project-modal-meta {
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+
+.project-modal-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 0.75rem;
+  color: var(--secondary-color);
+  background: rgba(139, 56, 164, 0.12);
+  border: 1px solid rgba(139, 56, 164, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.project-modal-close:hover {
+  color: var(--white);
+  background: rgba(139, 56, 164, 0.28);
+  border-color: var(--main-color);
+}
+
+.project-modal-close:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 2px;
+}
+
+.project-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 26px 30px;
+}
+
+.project-modal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(139, 56, 164, 0.18);
+}
+
+.project-modal-nav-item {
+  padding: 6px 12px;
+  font-size: 0.7rem;
+  color: var(--secondary-color);
+  background: rgba(139, 56, 164, 0.1);
+  border: 1px solid rgba(139, 56, 164, 0.28);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.project-modal-nav-item:hover,
+.project-modal-nav-item.is-active {
+  color: var(--white);
+  background: rgba(139, 56, 164, 0.3);
+  border-color: var(--main-color);
+}
+
+.project-modal-nav-item:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 2px;
+}
+
+.project-modal-nav-count {
+  color: var(--secondary-color);
+  opacity: 0.7;
+}
+
+.project-modal-desc {
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.project-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 8px;
+}
+
+.project-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  background: rgba(139, 56, 164, 0.09);
+  border: 1px solid rgba(139, 56, 164, 0.24);
+  border-radius: 10px;
+}
+
+.project-metric-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.project-metric-label {
+  font-size: 0.7rem;
+}
+
+.project-modal-section { margin-top: 28px; }
+
+.project-modal-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--white);
+  text-transform: lowercase;
+}
+
+.project-modal-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(139, 56, 164, 0.45), transparent);
+}
+
+.project-modal-shots {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-modal-shot {
+  margin: 0;
+  border: 1px solid rgba(139, 56, 164, 0.22);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0a0a0a;
+}
+
+.project-modal-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: var(--transition);
+}
+
+.project-modal-shot:hover {
+  border-color: rgba(139, 56, 164, 0.6);
+}
+
+.project-modal-foot {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(139, 56, 164, 0.2);
+  font-size: 0.72rem;
+}
+
+.project-modal-empty {
+  padding: 26px 0 8px;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .project-modal-backdrop { padding: 0; }
+  .project-modal { border-radius: 0; border-left: none; border-right: none; }
+  .project-modal-head { padding: 18px 16px; }
+  .project-modal-body { padding: 18px 16px 26px; }
+  .project-modal-title { font-size: 1.2rem; }
+}
+
+/* ==========================================================================
+   About panel — replaces the old code-animation terminal in the About
+   visual slot. Same 380px column, same purple/mono language as the rest
+   of the template, but content is SEO-specific (process, stack, focus).
+   Appended-only: no rule above this line was modified.
+   ========================================================================== */
+
+.seo-panel {
+  width: 100%;
+  padding: 20px 20px 22px;
+  background: linear-gradient(180deg, rgba(139, 56, 164, 0.07), rgba(139, 56, 164, 0.02));
+  border: 1px solid rgba(139, 56, 164, 0.28);
+  border-radius: 12px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+}
+
+.seo-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--secondary-color);
+  margin-bottom: 12px;
+}
+
+.seo-panel-head:not(:first-child) {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(139, 56, 164, 0.18);
+}
+
+.seo-steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.seo-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.seo-step-num {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--main-color);
+  background: rgba(139, 56, 164, 0.14);
+  border: 1px solid rgba(139, 56, 164, 0.4);
+  border-radius: 7px;
+}
+
+.seo-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.seo-step-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.4;
+}
+
+.seo-step-detail {
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.seo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.seo-tool {
+  padding: 5px 11px;
+  font-size: 0.68rem;
+  color: var(--secondary-color);
+  background: rgba(139, 56, 164, 0.1);
+  border: 1px solid rgba(139, 56, 164, 0.3);
+  border-radius: 999px;
+  transition: var(--transition);
+}
+
+.seo-tool:hover {
+  color: var(--white);
+  border-color: var(--main-color);
+  background: rgba(139, 56, 164, 0.24);
+}
+
+.seo-focus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seo-focus-tag {
+  padding: 6px 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--white);
+  background: rgba(139, 56, 164, 0.24);
+  border: 1px solid var(--main-color);
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   About panel — motion layer
+   Entrance stagger is driven by the .reveal.visible class that useReveal
+   already toggles, so it plays when the panel scrolls into view and
+   replays on re-entry. The progress rail is scroll-linked via JS.
+   ========================================================================== */
+
+/* --- blinking caret on the $ heads (a nod to the old terminal) --- */
+@keyframes seoCaret {
+  0%, 45%   { opacity: 1; }
+  50%, 95%  { opacity: 0; }
+  100%      { opacity: 1; }
+}
+
+.seo-caret {
+  display: inline-block;
+  width: 6px;
+  height: 12px;
+  margin-left: 5px;
+  background: var(--main-color);
+  border-radius: 1px;
+  animation: seoCaret 1.15s steps(1, end) infinite;
+}
+
+/* --- staggered entrance for the process steps --- */
+@keyframes seoStepIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.about-visual.visible .seo-step {
+  animation: seoStepIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes seoTagIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.about-visual.visible .seo-tool,
+.about-visual.visible .seo-focus-tag {
+  animation: seoTagIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: calc(420ms + var(--i) * 70ms);
+}
+
+@keyframes seoPanelIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.about-visual.visible .seo-panel {
+  animation: seoPanelIn 0.55s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* --- scroll-linked progress rail --- */
+.seo-steps-wrap {
+  position: relative;
+  padding-left: 4px;
+}
+
+.seo-rail {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  background: rgba(139, 56, 164, 0.18);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.seo-rail-fill {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, var(--main-color), rgba(139, 56, 164, 0.55));
+  border-radius: 2px;
+  transition: height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.seo-step {
+  position: relative;
+  transition: opacity 0.3s ease;
+}
+
+.seo-step:not(.is-done) .seo-step-title,
+.seo-step:not(.is-done) .seo-step-detail {
+  opacity: 0.55;
+}
+
+/* --- step number states --- */
+.seo-step-num {
+  transition: var(--transition);
+}
+
+.seo-step.is-done .seo-step-num {
+  color: var(--white);
+  background: rgba(139, 56, 164, 0.3);
+  border-color: var(--main-color);
+}
+
+@keyframes seoNumPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(139, 56, 164, 0.55); }
+  60%      { box-shadow: 0 0 0 7px rgba(139, 56, 164, 0); }
+}
+
+.seo-step.is-active .seo-step-num {
+  color: var(--white);
+  background: var(--main-color);
+  border-color: var(--main-color);
+  animation: seoNumPulse 1.9s ease-out infinite;
+}
+
+.seo-step.is-active .seo-step-title {
+  color: var(--white);
+}
+
+/* --- hover feedback --- */
+.seo-step:hover .seo-step-num {
+  border-color: var(--main-color);
+  color: var(--white);
+}
+
+.seo-tool:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(139, 56, 164, 0.28);
+}
+
+.seo-focus-tag {
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+@keyframes seoSweep {
+  from { transform: translateX(-120%); }
+  to   { transform: translateX(120%); }
+}
+
+.seo-focus-tag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-120%);
+}
+
+.seo-focus-tag:hover::after {
+  animation: seoSweep 0.7s ease;
+}
+
+.seo-focus-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(139, 56, 164, 0.35);
+}
+
+/* --- respect users who ask for less motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .seo-caret { animation: none; }
+  .about-visual.visible .seo-step,
+  .about-visual.visible .seo-tool,
+  .about-visual.visible .seo-focus-tag,
+  .about-visual.visible .seo-panel { animation: none; }
+  .seo-step.is-active .seo-step-num { animation: none; }
+  .seo-rail-fill { transition: none; }
+  .seo-tool:hover,
+  .seo-focus-tag:hover { transform: none; }
+  .seo-focus-tag:hover::after { animation: none; }
+}

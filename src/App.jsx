@@ -5,13 +5,13 @@ import {
   about,
   contact,
   footer,
+  getReport,
   hero,
   navLinks,
   profile,
   projects,
   quote,
   skills,
-  terminalLines,
 } from './data';
 
 function useReveal(threshold = 0.15) {
@@ -52,6 +52,7 @@ function RevealDiv({ className = '', children, delay = 0, ...props }) {
 const App = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeProject, setActiveProject] = useState(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -70,10 +71,13 @@ const App = () => {
         </div>
         <About />
         <Skills />
-        <Projects />
+        <Projects onSelect={setActiveProject} />
         <Contact />
       </main>
       <Footer />
+      {activeProject && (
+        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
+      )}
     </div>
   );
 };
@@ -177,11 +181,18 @@ const Quote = () => (
   </div>
 );
 
-const Projects = () => {
-  const placeholder = (title) =>
-    `data:image/svg+xml,${encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b141f"/><stop offset="1" stop-color="#2b1a35"/></linearGradient></defs><rect width="600" height="400" fill="url(#g)"/><text x="300" y="215" font-family="Helvetica,Arial,sans-serif" font-size="150" font-weight="700" fill="#8b38a4" fill-opacity="0.55" text-anchor="middle">${title.charAt(0)}</text></svg>`,
-    )}`;
+const Projects = ({ onSelect }) => {
+  const thumb = (p) => {
+    const report = getReport(p);
+    const first = report && report.find((s) => s.images.length)?.images[0];
+    return first
+      ? first.src
+      : `data:image/svg+xml,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#1b141f"/><text x="300" y="215" font-family="Helvetica,Arial,sans-serif" font-size="150" font-weight="700" fill="#8b38a4" fill-opacity="0.55" text-anchor="middle">${p.title.charAt(0)}</text></svg>`,
+        )}`;
+  };
+
+  const open = (p) => onSelect(p);
 
   return (
     <section id="projects" className="projects">
@@ -195,9 +206,22 @@ const Projects = () => {
       <div className="projects-list">
         {projects.map((p, i) => (
           <RevealDiv key={p.title} delay={i * 150}>
-            <div className="project-row">
+            <div
+              className="project-row is-clickable"
+              role="button"
+              tabIndex={0}
+              aria-haspopup="dialog"
+              aria-label={`Open details for ${p.title}`}
+              onClick={() => open(p)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  open(p);
+                }
+              }}
+            >
               <div className="project-img-wrap">
-                <img src={placeholder(p.title)} alt="" />
+                <img src={thumb(p)} alt="" loading="lazy" />
                 <div className="project-img-overlay"></div>
               </div>
               <div className="project-info">
@@ -208,20 +232,145 @@ const Projects = () => {
                 </div>
                 <h3 className="project-title">{p.title}</h3>
                 <p className="project-desc gray">{p.desc}</p>
-                <a
-                  href={p.url}
-                  className="project-link mono"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Visit site <i className="fas fa-arrow-right"></i>
-                </a>
+                <span className="project-link mono">
+                  View details <i className="fas fa-arrow-right"></i>
+                </span>
               </div>
             </div>
           </RevealDiv>
         ))}
       </div>
     </section>
+  );
+};
+
+const ProjectModal = ({ project, onClose }) => {
+  const report = getReport(project);
+  const shots = report ? report.reduce((a, s) => a + s.images.length, 0) : 0;
+  const bodyRef = useRef(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  const jumpTo = (i) => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const target = body.querySelector(`[data-section="${i}"]`);
+    if (target) body.scrollTo({ top: target.offsetTop - 8, behavior: 'smooth' });
+    setActive(i);
+  };
+
+  const onBodyScroll = () => {
+    const body = bodyRef.current;
+    if (!body || !report) return;
+    let current = 0;
+    report.forEach((_, i) => {
+      const el = body.querySelector(`[data-section="${i}"]`);
+      if (el && el.offsetTop - body.scrollTop <= 40) current = i;
+    });
+    setActive(current);
+  };
+
+  return (
+    <div className="project-modal-backdrop" onClick={onClose}>
+      <div
+        className="project-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${project.title} case study`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="project-modal-head">
+          <div className="project-modal-headtext">
+            <h3 className="project-modal-title">{project.title}</h3>
+            <p className="project-modal-meta mono gray">{project.meta}</p>
+          </div>
+          <button
+            type="button"
+            className="project-modal-close mono"
+            onClick={onClose}
+            aria-label="Close details"
+          >
+            esc <i className="fas fa-xmark"></i>
+          </button>
+        </div>
+
+        <div className="project-modal-body" ref={bodyRef} onScroll={onBodyScroll}>
+          {report ? (
+            <>
+              {report.length > 1 && (
+                <nav className="project-modal-nav" aria-label="Report sections">
+                  {report.map((s, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      className={`project-modal-nav-item mono${i === active ? ' is-active' : ''}`}
+                      onClick={() => jumpTo(i)}
+                      aria-current={i === active ? 'true' : undefined}
+                    >
+                      {s.heading}
+                    </button>
+                  ))}
+                </nav>
+              )}
+
+              <p className="project-modal-desc gray">{project.desc}</p>
+
+              <div className="project-metrics">
+                {project.metrics.map((m, i) => (
+                  <div key={i} className="project-metric">
+                    <span className="project-metric-value mono purple">{m.value}</span>
+                    <span className="project-metric-label mono gray">{m.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              {report.map((section, si) => (
+                <section key={si} className="project-modal-section" data-section={si}>
+                  <h4 className="project-modal-section-title mono">
+                    <span className="purple">#</span>{section.heading}
+                  </h4>
+                  <div className="project-modal-shots">
+                    {section.images.map((im) => (
+                      <figure key={im.src} className="project-modal-shot">
+                        <img
+                          src={im.src}
+                          alt={`${project.title} — ${section.heading}`}
+                          width={im.w}
+                          height={im.h}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              ))}
+
+              <p className="project-modal-foot mono gray">
+                {shots} screenshot{shots === 1 ? '' : 's'} · {report.length} section
+                {report.length === 1 ? '' : 's'} · scroll or use the section links above
+              </p>
+            </>
+          ) : (
+            <p className="project-modal-empty gray">
+              Full report screenshots for this project are being compiled.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -281,91 +430,105 @@ const About = () => (
         ))}
       </RevealDiv>
       <RevealDiv className="about-visual" delay={300}>
-        <TypeTerminal />
+        <AboutPanel />
       </RevealDiv>
     </div>
   </section>
 );
 
-const TypeTerminal = () => {
-  const lines = terminalLines.map((line, i) => ({
-    ...line,
-    delay: line.prefix ? 400 + (i % 3) * 100 : 600,
-  }));
-
-  const [visibleLines, setVisibleLines] = useState([]);
-  const [typing, setTyping] = useState({});
+const AboutPanel = () => {
+  const [active, setActive] = useState(0);
+  const stepsRef = useRef(null);
+  const total = about.process.length;
 
   useEffect(() => {
-    let timeouts = [];
-    let charIndex = 0;
-    let lineIndex = 0;
-    let currentText = '';
+    const wrap = stepsRef.current;
+    if (!wrap) return;
+    const steps = Array.from(wrap.querySelectorAll('.seo-step'));
+    let raf = 0;
 
-    const typeNext = () => {
-      if (lineIndex >= lines.length) return;
-      const line = lines[lineIndex];
-
-      if (line.prefix) {
-        setVisibleLines(prev => [...prev, { prefix: line.prefix, text: '', isPrompt: true }]);
-        setTyping(prev => ({ ...prev, [lineIndex]: true }));
-        currentText = '';
-        charIndex = 0;
-
-        const typeChars = () => {
-          if (charIndex < line.text.length) {
-            currentText += line.text[charIndex];
-            setVisibleLines(prev => {
-              const updated = [...prev];
-              updated[updated.length - 1] = { prefix: line.prefix, text: currentText, isPrompt: true };
-              return updated;
-            });
-            charIndex++;
-            timeouts.push(setTimeout(typeChars, 40 + Math.random() * 60));
-          } else {
-            setTyping(prev => ({ ...prev, [lineIndex]: false }));
-            lineIndex++;
-            timeouts.push(setTimeout(typeNext, line.delay));
-          }
-        };
-        typeChars();
-      } else {
-        setVisibleLines(prev => [...prev, { prefix: '', text: line.text, isPrompt: false }]);
-        lineIndex++;
-        timeouts.push(setTimeout(typeNext, line.delay));
-      }
+    const update = () => {
+      raf = 0;
+      const band = window.innerHeight / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      let onScreen = false;
+      steps.forEach((el, i) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight) onScreen = true;
+        const dist = Math.abs(rect.top + rect.height / 2 - band);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+      });
+      if (onScreen) setActive(best);
     };
 
-    timeouts.push(setTimeout(typeNext, 600));
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
 
-    return () => timeouts.forEach(clearTimeout);
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, []);
 
+  const fill = total ? ((active + 1) / total) * 100 : 0;
+
   return (
-    <div className="terminal">
-      <div className="terminal-bar">
-        <div className="terminal-dots">
-          <span className="term-dot red" />
-          <span className="term-dot yellow" />
-          <span className="term-dot green" />
-        </div>
-        <span className="terminal-title mono">about.sh</span>
+    <div className="seo-panel">
+      <div className="seo-panel-head mono">
+        <span className="purple">$</span> {about.processTitle}
+        <span className="seo-caret" aria-hidden="true"></span>
       </div>
-      <div className="terminal-body">
-        {visibleLines.map((ln, i) => (
-          <div key={i} className={`term-line ${ln.isPrompt ? 'prompt' : 'output'}`}>
-            {ln.isPrompt ? (
-              <><span className="term-prompt">┌──(</span><span className="term-user">{profile.terminalUser}</span><span className="term-prompt">㉿</span><span className="term-host">{profile.terminalHost}</span><span className="term-prompt">)-[~]</span><br /><span className="term-prompt">└─$</span> <span className="term-cmd">{ln.text}</span></>
-            ) : (
-              <span className="term-output">{ln.text}</span>
-            )}
-          </div>
+
+      <div className="seo-steps-wrap">
+        <span className="seo-rail" aria-hidden="true">
+          <span className="seo-rail-fill" style={{ height: `${fill}%` }}></span>
+        </span>
+
+        <ol className="seo-steps" ref={stepsRef}>
+          {about.process.map((s, i) => (
+            <li
+              key={s.step}
+              data-index={i}
+              style={{ '--i': i }}
+              className={`seo-step${i <= active ? ' is-done' : ''}${i === active ? ' is-active' : ''}`}
+            >
+              <span className="seo-step-num mono">{s.step}</span>
+              <span className="seo-step-body">
+                <span className="seo-step-title">{s.title}</span>
+                <span className="seo-step-detail gray">{s.detail}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="seo-panel-head mono">
+        <span className="purple">$</span> {about.toolsTitle}
+        <span className="seo-caret" aria-hidden="true"></span>
+      </div>
+      <div className="seo-tools">
+        {about.tools.map((t, i) => (
+          <span key={t} className="seo-tool mono" style={{ '--i': i }}>{t}</span>
         ))}
-        {visibleLines.length < lines.length && (
-          <div className="term-line prompt">
-            <span className="term-prompt">┌──(</span><span className="term-user">{profile.terminalUser}</span><span className="term-prompt">㉿</span><span className="term-host">{profile.terminalHost}</span><span className="term-prompt">)-[~]</span><br /><span className="term-prompt">└─$</span> <span className="term-cursor">▊</span>
-          </div>
-        )}
+      </div>
+
+      <div className="seo-panel-head mono">
+        <span className="purple">$</span> {about.focusTitle}
+        <span className="seo-caret" aria-hidden="true"></span>
+      </div>
+      <div className="seo-focus">
+        {about.focus.map((f, i) => (
+          <span key={f} className="seo-focus-tag mono" style={{ '--i': i }}>{f}</span>
+        ))}
       </div>
     </div>
   );

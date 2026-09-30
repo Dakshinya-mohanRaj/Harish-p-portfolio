@@ -61,6 +61,18 @@ export const about = {
     detail:
       'Page 1 visibility on Google through my SEO work, while I continue exploring how AEO and GEO can improve visibility across AI-powered search experiences.',
   },
+  processTitle: 'seo_process',
+  process: [
+    { step: '01', title: 'Technical audit', detail: 'crawl, indexation, CWV, schema' },
+    { step: '02', title: 'Keyword research', detail: 'intent, volume, SERP mapping' },
+    { step: '03', title: 'On-page optimisation', detail: 'titles, meta, internal links' },
+    { step: '04', title: 'Content strategy', detail: 'briefs, topical clusters, E-E-A-T' },
+    { step: '05', title: 'Performance tracking', detail: 'GSC, GA4, rank & traffic review' },
+  ],
+  toolsTitle: 'stack',
+  tools: ['GSC', 'GA4', 'Semrush', 'Looker Studio', 'WordPress'],
+  focusTitle: 'focus',
+  focus: ['SEO', 'AEO', 'GEO'],
 };
 
 export const terminalLines = [
@@ -97,8 +109,8 @@ export const skills = {
 
 export const projects = [
   {
+    slug: 'ace-renewtech',
     title: 'ACE Renewtech',
-    url: 'https://acerenewtech.com/',
     meta: 'Solar EPC · Multi-region SEO',
     tech: ['Technical SEO', 'Keyword mapping', 'Schema markup'],
     desc: 'Six service lines sold from one Chennai office across multiple Indian states and six overseas markets. Built service pages for EPC, BESS, IPP, biogas, hydrogen and O&M, plus project pages carrying MW capacity specs.',
@@ -109,8 +121,8 @@ export const projects = [
     ],
   },
   {
+    slug: 'nagman-instruments',
     title: 'Nagman Instruments',
-    url: 'https://nagman.com/',
     meta: 'Calibration instruments · B2B SEO',
     tech: ['Technical SEO', 'Information architecture', 'Schema markup'],
     desc: 'Sixteen product families with model-level precision specs, exported to more than 100 countries. Rebuilt the category and model page hierarchy with spec-led content, dealer and downloads pages.',
@@ -121,8 +133,8 @@ export const projects = [
     ],
   },
   {
+    slug: 'gandhimathi-constructions',
     title: 'Gandhimathi Constructions',
-    url: 'https://gandhimathi.com/',
     meta: 'Residential construction · Local SEO',
     tech: ['Local SEO', 'Content strategy', 'Schema markup'],
     desc: 'Homebuyers search by locality and price band, not by developer name. Built a page per block carrying sq.ft, BHK type and price band, with location-intent guides for Perungalathur.',
@@ -133,8 +145,8 @@ export const projects = [
     ],
   },
   {
+    slug: 'ponjesly-hospitals',
     title: 'Ponjesly Hospitals',
-    url: 'https://ponjeslyhospital.in/',
     meta: 'Super speciality hospital · E-E-A-T',
     tech: ['YMYL', 'E-E-A-T', 'Local SEO'],
     desc: 'Patients search by symptom and emergency, not by the twenty department names the hospital uses internally. Delivered speciality and centre-of-excellence pages with individual doctor profiles.',
@@ -145,8 +157,8 @@ export const projects = [
     ],
   },
   {
+    slug: 'sai-marriage-catering',
     title: 'Sai Marriage Catering',
-    url: 'https://saimarriagecatering.com/',
     meta: 'Wedding catering · Local SEO',
     tech: ['Local SEO', 'Content strategy', 'Conversion'],
     desc: 'Wedding demand is seasonal and hyper-local, decided by menu and budget. Built a service page per occasion, a quote form segmented by event type and date, and a corporate enquiry path.',
@@ -170,3 +182,244 @@ export const footer = {
   year: 2026,
   credit: 'Designed & Built by Harish P',
 };
+
+/* ------------------------------------------------------------------
+   SEO report screenshots, extracted from the shared Google Doc.
+   The doc holds 5 report blocks (one per client tab). Only these
+   block NUMBERS are certain:
+     block 1 = the tab you sent first (tab=t.t.0)
+     block 5 = Gandhimathi Constructions (tab=t.v5u4jjlks7mc)
+   Blocks 2, 3 and 4 are unverified placeholders - to re-assign, just
+   change a number in REPORT_BLOCK below. Nothing else needs editing.
+   Extracted 2026-09-30. 53 images, 4.7 MB, loaded per-modal only.
+   ------------------------------------------------------------------ */
+export const REPORT_BLOCK = {
+  'ace-renewtech': 2,
+  'nagman-instruments': 1,
+  'gandhimathi-constructions': 5,
+  'ponjesly-hospitals': 3,
+  'sai-marriage-catering': 4,
+};
+
+const img = (src, w, h) => ({ src, w, h });
+
+export const reportBlocks = {
+  1: [
+    {
+      heading: 'Domain Overview',
+      images: [
+        img('/reports/block-1/01-overview.png', 1078, 395),
+      ],
+    },
+    {
+      heading: 'Keywords positions',
+      images: [
+        img('/reports/block-1/02-keywords-positions.png', 502, 460),
+        img('/reports/block-1/03-keywords-positions.png', 1351, 539),
+        img('/reports/block-1/04-keywords-positions.png', 1322, 574),
+      ],
+    },
+    {
+      heading: 'AI Overview Performance',
+      images: [
+        img('/reports/block-1/05-ai-overview-performance.png', 1348, 469),
+      ],
+    },
+    {
+      heading: 'AI Overview and Feature Snippets',
+      images: [
+        img('/reports/block-1/06-ai-overview-and-feature-snippets.png', 951, 614),
+        img('/reports/block-1/07-ai-overview-and-feature-snippets.png', 862, 530),
+        img('/reports/block-1/08-ai-overview-and-feature-snippets.png', 1086, 526),
+        img('/reports/block-1/09-ai-overview-and-feature-snippets.png', 893, 396),
+      ],
+    },
+    {
+      heading: 'GEO Performance',
+      images: [
+        img('/reports/block-1/10-geo-performance.png', 1090, 522),
+      ],
+    },
+    {
+      heading: '2. calibration test bench',
+      images: [
+        img('/reports/block-1/11-2-calibration-test-bench.png', 862, 440),
+        img('/reports/block-1/12-2-calibration-test-bench.png', 862, 432),
+        img('/reports/block-1/13-2-calibration-test-bench.png', 862, 385),
+      ],
+    },
+  ],
+  2: [
+    {
+      heading: 'Domain Overview',
+      images: [
+        img('/reports/block-2/01-domain-overview.png', 1071, 425),
+        img('/reports/block-2/02-domain-overview.png', 485, 318),
+      ],
+    },
+    {
+      heading: 'Search console performance',
+      images: [
+        img('/reports/block-2/03-search-console-performance.png', 1356, 466),
+      ],
+    },
+    {
+      heading: 'Google Analytics Performance-Organic Results',
+      images: [
+        img('/reports/block-2/04-google-analytics-performance-organic-results.png', 1285, 581),
+      ],
+    },
+    {
+      heading: 'AI Overview Performance',
+      images: [
+        img('/reports/block-2/05-ai-overview-performance.png', 1350, 528),
+      ],
+    },
+    {
+      heading: 'AI Overview and Feature Snippets',
+      images: [
+        img('/reports/block-2/06-ai-overview-and-feature-snippets.png', 917, 583),
+        img('/reports/block-2/07-ai-overview-and-feature-snippets.png', 910, 648),
+        img('/reports/block-2/08-ai-overview-and-feature-snippets.png', 950, 619),
+        img('/reports/block-2/09-ai-overview-and-feature-snippets.jpg', 615, 280),
+        img('/reports/block-2/10-ai-overview-and-feature-snippets.jpg', 559, 430),
+        img('/reports/block-2/11-ai-overview-and-feature-snippets.jpg', 606, 406),
+      ],
+    },
+  ],
+  3: [
+    {
+      heading: 'Domain Overview',
+      images: [
+        img('/reports/block-3/01-domain-overview.png', 1290, 420),
+      ],
+    },
+    {
+      heading: 'Keywords positions',
+      images: [
+        img('/reports/block-3/02-keywords-positions.png', 450, 337),
+      ],
+    },
+    {
+      heading: 'Search console performance',
+      images: [
+        img('/reports/block-3/03-search-console-performance.png', 1353, 462),
+      ],
+    },
+    {
+      heading: 'Google Analytics Performance-Organic Results',
+      images: [
+        img('/reports/block-3/04-google-analytics-performance-organic-results.png', 1317, 607),
+      ],
+    },
+    {
+      heading: 'AI Overview Performance',
+      images: [
+        img('/reports/block-3/05-ai-overview-performance.png', 1295, 563),
+      ],
+    },
+    {
+      heading: 'AI Overview and Feature Snippets',
+      images: [
+        img('/reports/block-3/06-ai-overview-and-feature-snippets.jpg', 908, 456),
+        img('/reports/block-3/07-ai-overview-and-feature-snippets.jpg', 1101, 525),
+        img('/reports/block-3/08-ai-overview-and-feature-snippets.png', 902, 403),
+        img('/reports/block-3/09-ai-overview-and-feature-snippets.png', 893, 452),
+        img('/reports/block-3/10-ai-overview-and-feature-snippets.png', 971, 406),
+      ],
+    },
+  ],
+  4: [
+    {
+      heading: 'Domain Overview',
+      images: [
+        img('/reports/block-4/01-domain-overview.png', 1074, 392),
+      ],
+    },
+    {
+      heading: 'Keywords positions',
+      images: [
+        img('/reports/block-4/02-keywords-positions.png', 489, 404),
+      ],
+    },
+    {
+      heading: 'Search console performance',
+      images: [
+        img('/reports/block-4/03-search-console-performance.png', 1366, 532),
+      ],
+    },
+    {
+      heading: 'Google Analytics Performance-Organic Results',
+      images: [
+        img('/reports/block-4/04-google-analytics-performance-organic-results.png', 1270, 614),
+      ],
+    },
+    {
+      heading: 'AI Overview Performance',
+      images: [
+        img('/reports/block-4/05-ai-overview-performance.png', 1359, 543),
+      ],
+    },
+    {
+      heading: 'AI Overview and Feature Snippets',
+      images: [
+        img('/reports/block-4/06-ai-overview-and-feature-snippets.jpg', 1147, 604),
+        img('/reports/block-4/07-ai-overview-and-feature-snippets.jpg', 960, 480),
+        img('/reports/block-4/08-ai-overview-and-feature-snippets.jpg', 864, 477),
+      ],
+    },
+    {
+      heading: 'GEO performance',
+      images: [
+        img('/reports/block-4/09-geo-performance.png', 1030, 689),
+        img('/reports/block-4/10-geo-performance.png', 1044, 465),
+      ],
+    },
+  ],
+  5: [
+    {
+      heading: 'Domain Overview',
+      images: [
+        img('/reports/block-5/01-domain-overview.png', 1076, 438),
+      ],
+    },
+    {
+      heading: 'Keywords positions',
+      images: [
+        img('/reports/block-5/02-keywords-positions.png', 388, 453),
+      ],
+    },
+    {
+      heading: 'Search console performance',
+      images: [
+        img('/reports/block-5/03-search-console-performance.png', 1354, 466),
+      ],
+    },
+    {
+      heading: 'Google Analytics Performance-Organic Results',
+      images: [
+        img('/reports/block-5/04-google-analytics-performance-organic-results.png', 1298, 645),
+      ],
+    },
+    {
+      heading: 'AI Overview Performance',
+      images: [
+        img('/reports/block-5/05-ai-overview-performance.png', 1359, 530),
+      ],
+    },
+    {
+      heading: 'AI Overview and Feature Snippets',
+      images: [
+        img('/reports/block-5/06-ai-overview-and-feature-snippets.png', 902, 530),
+        img('/reports/block-5/07-ai-overview-and-feature-snippets.png', 908, 552),
+        img('/reports/block-5/08-ai-overview-and-feature-snippets.png', 900, 637),
+        img('/reports/block-5/09-ai-overview-and-feature-snippets.png', 896, 560),
+      ],
+    },
+  ],
+};
+
+export const getReport = (project) =>
+  REPORT_BLOCK[project.slug] !== undefined
+    ? reportBlocks[REPORT_BLOCK[project.slug]]
+    : null;
