@@ -185,12 +185,11 @@ export const footer = {
 
 /* ------------------------------------------------------------------
    SEO report screenshots, extracted from the shared Google Doc.
-   The doc holds 5 report blocks (one per client tab). Only these
-   block NUMBERS are certain:
-     block 1 = the tab you sent first (tab=t.t.0)
-     block 5 = Gandhimathi Constructions (tab=t.v5u4jjlks7mc)
-   Blocks 2, 3 and 4 are unverified placeholders - to re-assign, just
-   change a number in REPORT_BLOCK below. Nothing else needs editing.
+   The doc holds 5 report blocks (one per client tab). All five
+   mappings below were confirmed by Harish on 2026-09-30 - do not
+   "fix" them without re-checking with him first.
+   To re-assign a project to a different report, just change its
+   number below. Nothing else needs editing.
    Extracted 2026-09-30. 53 images, 4.7 MB, loaded per-modal only.
    ------------------------------------------------------------------ */
 export const REPORT_BLOCK = {
