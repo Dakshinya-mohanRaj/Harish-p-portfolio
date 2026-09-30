@@ -21,10 +21,10 @@
   },
   {
     "slug": "ponjesly-hospitals",
-    "source": "data:image/jpeg;base64 (pasted directly by Harish)",
+    "source": "clipboard.png (pasted directly by Harish)",
     "credit": "Supplied by Harish",
-    "original_size": "225x225 JPEG",
-    "note": "Kept at native 225x225 - not upscaled, since scaling adds no detail. Covers the 140px slot at 1x, soft at 2x."
+    "original_size": "225x135 PNG",
+    "note": "Logo lockup on a white background. Padded (not cropped) to a 600x600 white square at 2x so both text lines stay intact inside the 140px circular slot."
   },
   {
     "slug": "sai-marriage-catering",
