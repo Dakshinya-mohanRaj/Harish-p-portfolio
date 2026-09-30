@@ -123,7 +123,7 @@ export const projects = [
   },
   {
     slug: 'nagman-instruments',
-    cardImage: '/projects/nagman-instruments.svg',
+    cardImage: '/projects/nagman-instruments.jpg',
     title: 'Nagman Instruments',
     meta: 'Calibration instruments · B2B SEO',
     tech: ['Technical SEO', 'Information architecture', 'Schema markup'],
