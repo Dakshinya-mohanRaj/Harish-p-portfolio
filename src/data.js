@@ -196,8 +196,8 @@ export const footer = {
 export const REPORT_BLOCK = {
   'ace-renewtech': 2,
   'nagman-instruments': 1,
-  'gandhimathi-constructions': 5,
-  'ponjesly-hospitals': 3,
+  'gandhimathi-constructions': 3,
+  'ponjesly-hospitals': 5,
   'sai-marriage-catering': 4,
 };
 
