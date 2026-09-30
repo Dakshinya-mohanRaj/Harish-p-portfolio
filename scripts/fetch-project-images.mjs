@@ -16,7 +16,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, existsSync, mkdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
