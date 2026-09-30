@@ -182,6 +182,11 @@ const Quote = () => (
 );
 
 const Projects = ({ onSelect }) => {
+  const [showAll, setShowAll] = useState(false);
+  const PREVIEW = 3;
+  const visible = showAll ? projects : projects.slice(0, PREVIEW);
+  const hidden = projects.length - PREVIEW;
+
   const thumb = (p) => {
     const report = getReport(p);
     const first = report && report.find((s) => s.images.length)?.images[0];
@@ -192,19 +197,26 @@ const Projects = ({ onSelect }) => {
         )}`;
   };
 
-  const open = (p) => onSelect(p);
-
   return (
     <section id="projects" className="projects">
       <RevealDiv>
         <div className="section-header">
           <h2 className="mono"><span className="purple">#</span>projects</h2>
           <div className="line"></div>
-          <a href="#" className="view-all mono">View all <span className="purple">~{'>'}</span></a>
+          <button
+            type="button"
+            className="view-all mono"
+            onClick={() => setShowAll((v) => !v)}
+            aria-expanded={showAll}
+            aria-controls="projects-list"
+          >
+            {showAll ? 'Show less' : `View all ${projects.length}`}{' '}
+            <span className="purple">{showAll ? '~>^' : '~>'}</span>
+          </button>
         </div>
       </RevealDiv>
-      <div className="projects-list">
-        {projects.map((p, i) => (
+      <div className="projects-list" id="projects-list">
+        {visible.map((p, i) => (
           <RevealDiv key={p.title} delay={i * 150}>
             <div
               className="project-row is-clickable"
@@ -212,11 +224,11 @@ const Projects = ({ onSelect }) => {
               tabIndex={0}
               aria-haspopup="dialog"
               aria-label={`Open details for ${p.title}`}
-              onClick={() => open(p)}
+              onClick={() => onSelect(p)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  open(p);
+                  onSelect(p);
                 }
               }}
             >
@@ -240,6 +252,17 @@ const Projects = ({ onSelect }) => {
           </RevealDiv>
         ))}
       </div>
+      {!showAll && hidden > 0 && (
+        <div className="projects-more">
+          <button
+            type="button"
+            className="projects-more-btn mono"
+            onClick={() => setShowAll(true)}
+          >
+            <i className="fas fa-plus"></i> {hidden} more {hidden === 1 ? 'project' : 'projects'}
+          </button>
+        </div>
+      )}
     </section>
   );
 };

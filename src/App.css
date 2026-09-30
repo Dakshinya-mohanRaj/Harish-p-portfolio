@@ -1708,3 +1708,84 @@ html {
   .seo-focus-tag:hover { transform: none; }
   .seo-focus-tag:hover::after { animation: none; }
 }
+
+/* ==========================================================================
+   Projects — progressive disclosure
+   The section shows the first 3 projects; the rest sit behind
+   "View all" in the section header (and the "+N more" button).
+   ========================================================================== */
+
+/* the header toggle is now a real <button>, so reset UA button chrome */
+button.view-all {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+button.view-all:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* "+N more projects" button under the list */
+.projects-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 34px;
+}
+
+.projects-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  font-size: 0.8rem;
+  color: var(--secondary-color);
+  background: rgba(139, 56, 164, 0.08);
+  border: 1px solid rgba(139, 56, 164, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.projects-more-btn i {
+  font-size: 0.7rem;
+  transition: transform 0.3s ease;
+}
+
+.projects-more-btn:hover {
+  color: var(--white);
+  background: rgba(139, 56, 164, 0.22);
+  border-color: var(--main-color);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(139, 56, 164, 0.3);
+}
+
+.projects-more-btn:hover i {
+  transform: rotate(90deg);
+}
+
+.projects-more-btn:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 4px;
+}
+
+/* stagger the newly revealed rows so expansion doesn't snap */
+@keyframes projectRowIn {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.projects-list .reveal.visible {
+  animation: projectRowIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-list .reveal.visible { animation: none; }
+  .projects-more-btn:hover,
+  .projects-more-btn:hover i { transform: none; }
+}
