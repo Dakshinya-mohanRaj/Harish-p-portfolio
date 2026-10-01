@@ -1,10 +1,10 @@
 [
   {
     "slug": "ace-renewtech",
-    "source": "https://www.ierek.com/news/the-worlds-top-5-countries-solar-producers/",
-    "image": "https://www.ierek.com/news/wp-content/uploads/2019/05/solar-panels-istock.jpg",
-    "credit": "iStock photo via ierek.com",
-    "note": "Supplied by Harish. Third-party editorial image - confirm you have rights before publishing."
+    "source": "https://acerenewtech.com/wp-content/uploads/2026/04/Ace-logo-3-e1776416931164.webp",
+    "credit": "ACE Renewtech official logo, from acerenewtech.com",
+    "original_size": "257x100 WebP, transparent",
+    "note": "The logo artwork is white/cyan, so it is kept on a transparent 600x600 PNG and inherits the dark card background. Composited onto white it loses its tagline entirely. Padded, not cropped, so the wordmark survives the 140px circular slot. Replaces an earlier third-party iStock photo, so the unresolved licensing caveat no longer applies."
   },
   {
     "slug": "nagman-instruments",

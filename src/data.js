@@ -110,7 +110,7 @@ export const skills = {
 export const projects = [
   {
     slug: 'ace-renewtech',
-    cardImage: '/projects/ace-renewtech.jpg',
+    cardImage: '/projects/ace-renewtech.png',
     title: 'ACE Renewtech',
     meta: 'Solar EPC · Multi-region SEO',
     tech: ['Technical SEO', 'Keyword mapping', 'Schema markup'],
