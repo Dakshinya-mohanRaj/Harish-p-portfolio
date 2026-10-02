@@ -125,13 +125,62 @@ const SocialLinks = () => (
   </div>
 );
 
+/* Types the hero name out character by character, left to right.
+   The finished string also lives in a visually hidden span, so the h1 is
+   never empty for screen readers or for anything that reads the DOM before
+   the animation finishes. Honours prefers-reduced-motion by showing the
+   name immediately. Runs once on mount. */
+function TypeName({ first, last, delay = 900, speed = 95 }) {
+  const full = `${first} ${last}`;
+  const [typed, setTyped] = useState('');
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTyped(full);
+      setDone(true);
+      return;
+    }
+
+    let i = 0;
+    let interval = null;
+    const start = setTimeout(() => {
+      interval = setInterval(() => {
+        i += 1;
+        setTyped(full.slice(0, i));
+        if (i >= full.length) {
+          setDone(true);
+          clearInterval(interval);
+        }
+      }, speed);
+    }, delay);
+
+    return () => {
+      clearTimeout(start);
+      if (interval) clearInterval(interval);
+    };
+  }, [full, delay, speed]);
+
+  const n = typed.length;
+  return (
+    <span className="hero-name">
+      <span className="hero-name-full">{full}</span>
+      <span className="hero-name-typed" aria-hidden="true">
+        <span className="purple">{typed.slice(0, Math.min(n, first.length))}</span>
+        <span className="hero-name-rest">{typed.slice(first.length)}</span>
+        {!done && <span className="hero-type-caret" />}
+      </span>
+    </span>
+  );
+}
+
 const Hero = () => (
   <section id="home" className="hero">
     <div className="hero-glow"></div>
     <div className="hero-content">
       <p className="hero-greeting mono purple">{hero.greeting}</p>
       <h1 className="hero-title">
-        <span className="purple">{profile.firstName}</span> {profile.lastName}<br />
+        <TypeName first={profile.firstName} last={profile.lastName} /><br />
         {hero.subheading}
       </h1>
       <p className="hero-desc gray">
