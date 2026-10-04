@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 import heroImg from './assets/hero.jpeg';
+import RevealDiv from './components/Reveal';
+import Experience from './components/Experience';
+import Education from './components/Education';
 import {
   about,
   contact,
@@ -11,42 +14,9 @@ import {
   profile,
   projects,
   quote,
+  serpFeatures,
   skills,
 } from './data';
-
-function useReveal(threshold = 0.15) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add('visible');
-          observer.unobserve(el);
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-  return ref;
-}
-
-function RevealDiv({ className = '', children, delay = 0, ...props }) {
-  const ref = useReveal();
-  return (
-    <div
-      ref={ref}
-      className={`reveal ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
 
 const App = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,8 +39,10 @@ const App = () => {
           <Quote />
         </div>
         <About />
+        <Experience />
         <Skills />
         <Projects onSelect={setActiveProject} />
+        <Education />
         <Contact />
       </main>
       <Footer />
@@ -508,103 +480,107 @@ const About = () => (
   </section>
 );
 
-const AboutPanel = () => {
-  const [active, setActive] = useState(0);
-  const stepsRef = useRef(null);
-  const total = about.process.length;
+const SERP_QUERY = 'seo analyst chennai';
+
+/* Types the mock search query out character by character once the panel is
+   in view. The finished string also sits in a visually hidden span, so the
+   query is never missing for screen readers or for anything that reads the
+   DOM before the animation finishes. Honours prefers-reduced-motion by
+   rendering it immediately. Runs once on mount. */
+function AboutPanel() {
+  const [typed, setTyped] = useState('');
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const wrap = stepsRef.current;
-    if (!wrap) return;
-    const steps = Array.from(wrap.querySelectorAll('.seo-step'));
-    let raf = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTyped(SERP_QUERY);
+      setDone(true);
+      return;
+    }
 
-    const update = () => {
-      raf = 0;
-      const band = window.innerHeight / 2;
-      let best = 0;
-      let bestDist = Infinity;
-      let onScreen = false;
-      steps.forEach((el, i) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom > 0 && rect.top < window.innerHeight) onScreen = true;
-        const dist = Math.abs(rect.top + rect.height / 2 - band);
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = i;
+    let i = 0;
+    let interval = null;
+    const start = setTimeout(() => {
+      interval = setInterval(() => {
+        i += 1;
+        setTyped(SERP_QUERY.slice(0, i));
+        if (i >= SERP_QUERY.length) {
+          setDone(true);
+          clearInterval(interval);
+          interval = null;
         }
-      });
-      if (onScreen) setActive(best);
-    };
+      }, 70);
+    }, 700);
 
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      clearTimeout(start);
+      if (interval) clearInterval(interval);
     };
   }, []);
 
-  const fill = total ? ((active + 1) / total) * 100 : 0;
-
   return (
-    <div className="seo-panel">
-      <div className="seo-panel-head mono">
-        <span className="purple">$</span> {about.processTitle}
-        <span className="seo-caret" aria-hidden="true"></span>
-      </div>
-
-      <div className="seo-steps-wrap">
-        <span className="seo-rail" aria-hidden="true">
-          <span className="seo-rail-fill" style={{ height: `${fill}%` }}></span>
+    <div className="serp-card">
+      <div className="serp-chrome">
+        <span className="serp-dots" aria-hidden="true">
+          <span className="serp-dot"></span>
+          <span className="serp-dot"></span>
+          <span className="serp-dot"></span>
         </span>
+        <span className="serp-url mono">google.com/search</span>
+        <span className="serp-tag mono">illustrative</span>
+      </div>
 
-        <ol className="seo-steps" ref={stepsRef}>
-          {about.process.map((s, i) => (
-            <li
-              key={s.step}
-              data-index={i}
-              style={{ '--i': i }}
-              className={`seo-step${i <= active ? ' is-done' : ''}${i === active ? ' is-active' : ''}`}
-            >
-              <span className="seo-step-num mono">{s.step}</span>
-              <span className="seo-step-body">
-                <span className="seo-step-title">{s.title}</span>
-                <span className="seo-step-detail gray">{s.detail}</span>
-              </span>
-            </li>
+      <div className="serp-query">
+        <i className="fas fa-magnifying-glass serp-search" aria-hidden="true"></i>
+        <span className="sr-only">{SERP_QUERY}</span>
+        <span className="serp-typed" aria-hidden="true">
+          {typed}
+          {!done && <span className="seo-caret" />}
+        </span>
+      </div>
+
+      <div className="serp-body">
+        <div className="serp-result">
+          <span className="serp-rank mono">1</span>
+          <div className="serp-result-body">
+            <p className="serp-site mono">
+              {profile.terminalUser}.{profile.terminalHost}
+            </p>
+            <p className="serp-title">
+              {profile.fullName} &mdash; {profile.role}
+            </p>
+            <p className="serp-snippet gray">
+              <span className="purple">{about.stat.value}</span> {about.stat.label} &mdash;{' '}
+              {about.process[0].title.toLowerCase()}, {about.process[2].title.toLowerCase()}{' '}
+              and {about.process[4].title.toLowerCase()}.
+            </p>
+          </div>
+        </div>
+
+        <p className="serp-paa-head mono">
+          <span className="purple">?</span> people also ask
+        </p>
+        <div className="serp-paa">
+          {serpFeatures.map((f, i) => (
+            <div key={f.q} className="serp-paa-row" style={{ '--i': i }}>
+              <span className="serp-paa-q">{f.q}</span>
+              <span className="serp-paa-a mono gray">{f.a}</span>
+            </div>
           ))}
-        </ol>
+        </div>
       </div>
 
-      <div className="seo-panel-head mono">
-        <span className="purple">$</span> {about.toolsTitle}
-        <span className="seo-caret" aria-hidden="true"></span>
-      </div>
-      <div className="seo-tools">
-        {about.tools.map((t, i) => (
-          <span key={t} className="seo-tool mono" style={{ '--i': i }}>{t}</span>
-        ))}
-      </div>
-
-      <div className="seo-panel-head mono">
-        <span className="purple">$</span> {about.focusTitle}
-        <span className="seo-caret" aria-hidden="true"></span>
-      </div>
-      <div className="seo-focus">
-        {about.focus.map((f, i) => (
-          <span key={f} className="seo-focus-tag mono" style={{ '--i': i }}>{f}</span>
-        ))}
+      <div className="serp-foot mono">
+        <span className="purple">$</span> serp_features
+        <span className="serp-focus">
+          {about.focus.map((f) => (
+            <span key={f} className="serp-focus-tag">{f}</span>
+          ))}
+        </span>
       </div>
     </div>
   );
-};
+}
 
 const Contact = () => {
   const [form, setForm] = useState({ name: '', email: '', message: '' });

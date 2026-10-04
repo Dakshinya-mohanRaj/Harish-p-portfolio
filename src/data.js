@@ -175,9 +175,60 @@ export const projects = [
   },
 ];
 
+/* `logo` is optional: drop a file at public/logos/<name>.png and set the
+   path to show it. Left empty, the card falls back to a numbered marker. */
+export const experience = [
+  {
+    role: 'Search Engine Optimization Executive',
+    org: 'Webdoux',
+    logo: '',
+    type: 'Full-time',
+    location: 'Chennai, Tamil Nadu, India',
+    workMode: 'On-site',
+    period: 'Jul 2025 – Present',
+    duration: '1 yr 4 mos',
+    tags: ['Search Engine Optimization (SEO)', 'Off-Page SEO'],
+  },
+  {
+    role: 'Search Engine Optimization Executive',
+    org: 'Earthy Origins',
+    logo: '',
+    type: 'Internship',
+    location: 'Tiruchengodu, Tamil Nadu, India',
+    workMode: 'On-site',
+    period: 'Jan 2025 – Jul 2025',
+    duration: '7 mos',
+    tags: [],
+  },
+];
+
+export const education = [
+  {
+    degree: 'Bachelor of Engineering (BE)',
+    field: 'Computer Science',
+    org: 'KSR College of Engineering',
+    period: 'Sep 2021 – May 2025',
+    duration: '3 yrs 9 mos',
+    score: 'CGPA 8.1',
+  },
+];
+
+/* Mock SERP in the About panel. The questions are the real process areas
+   from about.process phrased as searches, and each answer is that step's
+   detail text verbatim. Nothing here is a ranking claim — the panel is a
+   stylised illustration of the search features the work targets. */
+export const serpFeatures = [
+  { q: 'What does a technical SEO audit cover?', a: 'crawl, indexation, CWV, schema' },
+  { q: 'How do you research keywords?', a: 'intent, volume, SERP mapping' },
+  { q: 'What is on-page optimisation?', a: 'titles, meta, internal links' },
+  { q: 'How do you plan topical content?', a: 'briefs, topical clusters, E-E-A-T' },
+  { q: 'Which tools track SEO performance?', a: 'GSC, GA4, rank & traffic review' },
+];
+
 export const navLinks = [
   { label: 'home', href: '#home' },
   { label: 'about', href: '#about' },
+  { label: 'experience', href: '#experience' },
   { label: 'skills', href: '#skills' },
   { label: 'projects', href: '#projects' },
   { label: 'contacts', href: '#contact' },
