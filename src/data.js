@@ -187,7 +187,7 @@ export const experience = [
     workMode: 'On-site',
     period: 'Jul 2025 – Present',
     duration: '1 yr 4 mos',
-    tags: ['On-Page SEO', 'Off-Page SEO', 'Technical SEO', 'Local SEO', 'AEO', 'GEO'],
+    tags: ['On-Page SEO', 'Off-Page SEO', 'Technical SEO', 'Local SEO', 'AEO', 'GEO','WordPress SEO'],
   },
   {
     role: 'SEO Analyst',
