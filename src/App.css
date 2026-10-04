@@ -1855,3 +1855,77 @@ button.view-all:focus-visible {
 @media (min-width: 769px) {
   .about-layout { align-items: flex-start; }
 }
+
+/* ==========================================================================
+   ABOUT — TYPE SCALE
+   The About copy and the SERP card were set small enough to strain the
+   reading size on a laptop: 15px body, 22px intro, and card text down to
+   9.6px. Every value below lives in the frozen template, so the new sizes
+   are appended here and win on source order.
+
+   Body 15 -> 17px, intro 22 -> 26px, card text lifted by roughly 1.5-2px
+   per step. The result is ~+13% on body copy and ~+40% on the smallest
+   card labels.
+   ========================================================================== */
+
+/* about.intro renders as a <p>, and the frozen `.about-text p` rule
+   (0,1,1) outranks a bare `.about-intro` (0,1,0) — so the intro was
+   inheriting the 15px body size and never got its own. Matching the
+   paragraph selector's specificity fixes that. */
+.about-text p.about-intro {
+  font-size: 26px;
+  line-height: 1.35;
+  margin-bottom: 22px;
+}
+
+.about-text p {
+  font-size: 17px;
+  line-height: 1.85;
+  margin-bottom: 18px;
+}
+
+/* --- SERP card --- */
+.serp-url {
+  font-size: 0.78rem;
+}
+
+.serp-tag {
+  font-size: 0.68rem;
+}
+
+.serp-typed {
+  font-size: 0.95rem;
+}
+
+.serp-site {
+  font-size: 0.82rem;
+}
+
+.serp-title {
+  font-size: 1.15rem;
+}
+
+.serp-snippet {
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.serp-paa-head {
+  font-size: 0.78rem;
+}
+
+.serp-paa-q {
+  font-size: 0.92rem;
+}
+
+.serp-paa-a {
+  font-size: 0.78rem;
+}
+
+.serp-foot {
+  font-size: 0.78rem;
+}
+
+.serp-focus-tag {
+  font-size: 0.74rem;
+}

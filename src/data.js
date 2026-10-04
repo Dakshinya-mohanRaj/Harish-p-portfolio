@@ -179,9 +179,9 @@ export const projects = [
    path to show it. Left empty, the card falls back to a numbered marker. */
 export const experience = [
   {
-    role: 'Search Engine Optimization Executive',
+    role: 'SEO Analyst',
     org: 'Webdoux',
-    logo: '',
+    logo: '/logos/webdoux.png',
     type: 'Full-time',
     location: 'Chennai, Tamil Nadu, India',
     workMode: 'On-site',
@@ -190,9 +190,9 @@ export const experience = [
     tags: ['Search Engine Optimization (SEO)', 'Off-Page SEO'],
   },
   {
-    role: 'Search Engine Optimization Executive',
+    role: 'SEO Analyst',
     org: 'Earthy Origins',
-    logo: '',
+    logo: '/logos/earthyorigins_logo.jpeg',
     type: 'Internship',
     location: 'Tiruchengodu, Tamil Nadu, India',
     workMode: 'On-site',
