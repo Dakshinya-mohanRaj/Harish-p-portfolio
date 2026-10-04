@@ -1929,3 +1929,72 @@ button.view-all:focus-visible {
 .serp-focus-tag {
   font-size: 0.74rem;
 }
+
+/* ==========================================================================
+   ABOUT — GRADIENT STREAM BORDER
+   A conic gradient travels around the card edge forever, so the purple reads
+   as light chasing around a frame rather than a flat outline.
+
+   --serp-angle is registered as a typed custom property, which is what makes
+   the gradient rotate. Animating a bare custom property would not work: it is
+   an unregistered token, so it would jump from 0deg to 360deg instead of
+   interpolating. Browsers without @property fall back to the static gradient
+   declared first, then still keep the card's original 1px border.
+   ========================================================================== */
+
+@property --serp-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes serpBorderSpin {
+  to { --serp-angle: 360deg; }
+}
+
+.serp-card {
+  position: relative;
+}
+
+.serp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  /* Fallback for engines without @property: same gradient, fixed angle. */
+  background: conic-gradient(
+    from 90deg,
+    rgba(139, 56, 164, 0) 0deg,
+    var(--main-color) 60deg,
+    #d946ef 120deg,
+    #a855f7 180deg,
+    var(--main-color) 240deg,
+    rgba(139, 56, 164, 0) 320deg,
+    rgba(139, 56, 164, 0) 360deg
+  );
+  background: conic-gradient(
+    from var(--serp-angle),
+    rgba(139, 56, 164, 0) 0deg,
+    var(--main-color) 60deg,
+    #d946ef 120deg,
+    #a855f7 180deg,
+    var(--main-color) 240deg,
+    rgba(139, 56, 164, 0) 320deg,
+    rgba(139, 56, 164, 0) 360deg
+  );
+  /* Punch out the middle so only the padding ring is painted. */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: serpBorderSpin 5s linear infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serp-card::before {
+    animation: none;
+    --serp-angle: 120deg;
+  }
+}

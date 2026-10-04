@@ -15,6 +15,14 @@ const Education = () => (
       {education.map((entry, i) => (
         <RevealDiv key={entry.org} delay={i * 120}>
           <article className="edu-card">
+            {/* Same square slot as the experience cards, so the two sections
+                read as one system. `.edu-logo` only exists to hook the mobile
+                sizing override; the look comes from `.exp-logo`. */}
+            {entry.logo && (
+              <span className="exp-logo edu-logo" aria-hidden="true">
+                <img src={entry.logo} alt="" loading="lazy" />
+              </span>
+            )}
             <div className="edu-body">
               <div className="exp-top">
                 <h3 className="edu-degree">{entry.degree}</h3>

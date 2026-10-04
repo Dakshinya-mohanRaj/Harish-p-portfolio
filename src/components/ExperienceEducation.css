@@ -359,7 +359,8 @@
   .exp-card .exp-period { font-size: 12.5px; }
   .exp-card .exp-detail { font-size: 15px; }
   .exp-card .exp-logo,
-  .exp-card .exp-marker { width: 46px; height: 46px; padding: 4px; }
+  .exp-card .exp-marker,
+  .edu-logo { width: 46px; height: 46px; padding: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

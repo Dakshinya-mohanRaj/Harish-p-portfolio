@@ -187,7 +187,7 @@ export const experience = [
     workMode: 'On-site',
     period: 'Jul 2025 – Present',
     duration: '1 yr 4 mos',
-    tags: ['Search Engine Optimization (SEO)', 'Off-Page SEO'],
+    tags: ['Search Engine Optimization (SEO)','SEO Analytics','Off-Page SEO','local SEO','AEO','GEO',],
   },
   {
     role: 'SEO Analyst',
@@ -205,10 +205,11 @@ export const experience = [
 export const education = [
   {
     degree: 'Bachelor of Engineering (BE)',
-    field: 'Computer Science',
+    field: 'Computer Science and Engineering',
     org: 'KSR College of Engineering',
+    logo: '/logos/images.jpeg',
     period: 'Sep 2021 – May 2025',
-    duration: '3 yrs 9 mos',
+    duration: '4 yrs',
     score: 'CGPA 8.1',
   },
 ];
