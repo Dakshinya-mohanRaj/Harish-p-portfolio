@@ -1712,21 +1712,6 @@ html {
    ========================================================================== */
 
 /* the header toggle is now a real <button>, so reset UA button chrome */
-button.view-all {
-  padding: 0;
-  background: none;
-  border: 0;
-  font-family: inherit;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-button.view-all:focus-visible {
-  outline: 2px solid var(--main-color);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
 /* "+N more projects" button under the list */
 .projects-more {
   display: flex;

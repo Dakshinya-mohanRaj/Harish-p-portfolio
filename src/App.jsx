@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './App.css';
 import heroImg from './assets/hero.jpeg';
 import RevealDiv from './components/Reveal';
@@ -207,6 +207,32 @@ const Projects = ({ onSelect }) => {
   const visible = showAll ? projects : projects.slice(0, PREVIEW);
   const hidden = projects.length - PREVIEW;
 
+  /* Collapsing removes rows that sit *above* the button, so the page gets
+     shorter and everything below the button slides up under a scroll
+     position that never changes. The result is that clicking "Show less"
+     appears to fling the viewport down to the contact section.
+     Remember where the button was on screen, then put it back in the same
+     spot once the new row set has been committed. useLayoutEffect runs
+     after the DOM change but before paint, so there is no visible jump. */
+  const moreRef = useRef(null);
+  const anchorTop = useRef(null);
+
+  const toggleAll = () => {
+    const btn = moreRef.current;
+    anchorTop.current = btn ? btn.getBoundingClientRect().top : null;
+    setShowAll((v) => !v);
+  };
+
+  useLayoutEffect(() => {
+    const btn = moreRef.current;
+    if (anchorTop.current === null || !btn) return;
+    const delta = btn.getBoundingClientRect().top - anchorTop.current;
+    anchorTop.current = null;
+    /* behavior:'auto' overrides the page's smooth scrolling, which would
+       otherwise animate the correction and look like a second jump. */
+    if (delta) window.scrollBy({ top: delta, left: 0, behavior: 'auto' });
+  }, [showAll]);
+
   const thumb = (p) => {
     if (p.cardImage) return p.cardImage;
     const report = getReport(p);
@@ -224,16 +250,6 @@ const Projects = ({ onSelect }) => {
         <div className="section-header">
           <h2 className="mono"><span className="purple">#</span>projects</h2>
           <div className="line"></div>
-          <button
-            type="button"
-            className="view-all mono"
-            onClick={() => setShowAll((v) => !v)}
-            aria-expanded={showAll}
-            aria-controls="projects-list"
-          >
-            {showAll ? 'Show less' : `View all ${projects.length}`}{' '}
-            <span className="purple">{showAll ? '~>^' : '~>'}</span>
-          </button>
         </div>
       </RevealDiv>
       <div className="projects-list" id="projects-list">
@@ -273,14 +289,23 @@ const Projects = ({ onSelect }) => {
           </RevealDiv>
         ))}
       </div>
-      {!showAll && hidden > 0 && (
+      {/* Single control for both directions. It stays put after expanding so
+          the list can be collapsed again — rendering it only while collapsed
+          (the old behaviour) left no way back. */}
+      {hidden > 0 && (
         <div className="projects-more">
           <button
             type="button"
+            ref={moreRef}
             className="projects-more-btn mono"
-            onClick={() => setShowAll(true)}
+            onClick={toggleAll}
+            aria-expanded={showAll}
+            aria-controls="projects-list"
           >
-            <i className="fas fa-plus"></i> {hidden} more {hidden === 1 ? 'project' : 'projects'}
+            <i className={`fas ${showAll ? 'fa-minus' : 'fa-plus'}`}></i>{' '}
+            {showAll
+              ? 'Show less'
+              : `${hidden} more ${hidden === 1 ? 'project' : 'projects'}`}
           </button>
         </div>
       )}
