@@ -4,6 +4,12 @@ import heroImg from './assets/hero.jpeg';
 import RevealDiv from './components/Reveal';
 import Experience from './components/Experience';
 import Education from './components/Education';
+import useScrollSpy from './hooks/useScrollSpy';
+import useScrollProgress from './hooks/useScrollProgress';
+
+/* Module-level so the identity is stable across renders; the scroll-spy
+   effect keys off it and would otherwise re-subscribe on every render. */
+const SPY_IDS = navLinks.map((item) => item.href.replace('#', ''));
 import {
   about,
   contact,
@@ -23,6 +29,9 @@ const App = () => {
   const [scrolled, setScrolled] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
 
+  const activeSection = useScrollSpy(SPY_IDS);
+  const progress = useScrollProgress();
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -31,7 +40,17 @@ const App = () => {
 
   return (
     <div className={`app ${menuOpen ? 'menu-open' : ''}`}>
-      <Navbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} scrolled={scrolled} />
+      <div
+        className="scroll-progress"
+        style={{ transform: `scaleX(${progress})` }}
+        role="presentation"
+      />
+      <Navbar
+        menuOpen={menuOpen}
+        setMenuOpen={setMenuOpen}
+        scrolled={scrolled}
+        active={activeSection}
+      />
       <SocialLinks />
       <main className="container">
         <div className="home-screen">
@@ -53,7 +72,7 @@ const App = () => {
   );
 };
 
-const Navbar = ({ menuOpen, setMenuOpen, scrolled }) => (
+const Navbar = ({ menuOpen, setMenuOpen, scrolled, active }) => (
   <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
     <div className="container nav-container">
       <a href="#home" className="logo mono">
@@ -66,13 +85,22 @@ const Navbar = ({ menuOpen, setMenuOpen, scrolled }) => (
       </div>
       <nav className={`nav-menu ${menuOpen ? 'active' : ''}`}>
         <ul className="nav-links mono">
-          {navLinks.map((item) => (
-            <li key={item.href}>
-              <a href={item.href} onClick={() => setMenuOpen(false)}>
-                <span className="purple">#</span>{item.label}
-              </a>
-            </li>
-          ))}
+          {navLinks.map((item) => {
+            const id = item.href.replace('#', '');
+            const isActive = active === id;
+            return (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className={isActive ? 'active' : ''}
+                  aria-current={isActive ? 'true' : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span className="purple">#</span>{item.label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </div>
@@ -444,7 +472,7 @@ const ProjectModal = ({ project, onClose }) => {
 };
 
 const Skills = () => {
-  const { row1, row2 } = skills;
+  const { row1, row2, groups } = skills;
 
   const SkillTile = ({ icon, name, color }) => (
     <div className="skill-tile" style={{ '--skill-color': color }}>
@@ -461,6 +489,43 @@ const Skills = () => {
           <div className="line"></div>
         </div>
       </RevealDiv>
+
+      {/* Grouped cards rather than the marquee alone. The marquee is only
+          190px tall on its own, which is thin enough that it shared a
+          viewport with the Experience section above and the two read as one
+          block. Static cards give Skills real height and leave the skill
+          names as scannable text instead of text scrolling past. */}
+      <div className="skill-groups">
+        {groups.map((group, i) => (
+          <RevealDiv key={group.title} className="skill-group" delay={i * 90}>
+            <div className="skill-group-head">
+              <h3 className="mono">
+                <i className={`fas fa-${group.icon}`}></i>
+                <span className="purple">//</span> {group.title}
+              </h3>
+              <p className="gray">{group.blurb}</p>
+            </div>
+            <div className="skill-group-list">
+              {group.items.map((s) => (
+                <span
+                  key={s.name}
+                  className="skill-chip"
+                  style={{ '--skill-color': s.color }}
+                >
+                  <i className={`fab fa-${s.icon}`}></i>
+                  <span className="mono">{s.name}</span>
+                </span>
+              ))}
+            </div>
+            {/* Desktop only: a closer line that fades up at the bottom of the
+                card on hover. The space is always reserved so revealing it
+                changes no layout height, and display:none on small screens so
+                mobile is byte-for-byte what it was before. */}
+            <p className="skill-group-foot gray">{group.detail}</p>
+          </RevealDiv>
+        ))}
+      </div>
+
       <div className="marquee-wrap">
         <div className="marquee-row marquee-lr">
           <div className="marquee-track">

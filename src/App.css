@@ -1983,3 +1983,292 @@ html {
     --serp-angle: 120deg;
   }
 }
+
+/* ============================================================
+   Scroll flow: progress bar, active nav, section header growth
+   ============================================================ */
+
+/* Fixed to the very top, under the navbar's stacking, so it reads as a
+   hairline rather than competing with the 72px bar. */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--main-color), #d946ef);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 1001;
+  pointer-events: none;
+}
+
+/* Active nav item. The hover rule in the frozen block already animates ::after
+   width; this reuses it so the active marker is the same shape as hover. */
+.nav-links a.active {
+  color: var(--white);
+}
+
+.nav-links a.active::after {
+  width: 100%;
+}
+
+/* Dim the rest slightly so the current section reads at a glance. */
+.nav-links a { transition: color 0.25s ease; }
+.nav-links a:not(.active) { opacity: 0.72; }
+.nav-links a:not(.active):hover { opacity: 1; }
+
+/* The header rule grows in when its RevealDiv reveals, rather than just
+   fading in already full width. */
+@keyframes lineGrow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.reveal.visible .section-header .line {
+  transform-origin: left center;
+  animation: lineGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Respect the OS setting for everything added here. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { transition: none !important; }
+  .reveal.visible .section-header .line { animation: none; }
+  .scroll-progress { transition: none; }
+}
+
+/* ============================================================
+   Vertical rhythm: one consistent gap between every section
+   ============================================================ */
+
+/* .home-screen had a fixed height:100vh. On narrow screens the hero and the
+   quote together are taller than the viewport, so they overran the box and
+   spilled into the About section (measured: content bottom 45px past the
+   box, i.e. a -5px gap). min-height keeps the full-screen feel on tall
+   screens while letting the box grow instead of clipping its own content. */
+.home-screen {
+  height: auto;
+  min-height: 100vh;
+}
+
+/* Measured inter-section gaps were 129 / 40 / 40 / 132 / 0 / 48px.
+   .projects had no bottom padding and .experience and .education had no
+   padding at all, so Projects and Education had literally nothing between
+   them — the two read as one block of content.
+   With padding-bottom 80 + the next section's padding-top 40, every gap is
+   now the same 120px. Padding-left/right are left alone: the originals came
+   from shorthands and are 0, which is what keeps the sections aligned. */
+.about,
+.experience,
+.skills,
+.projects,
+.education,
+.contact {
+  padding-top: 40px;
+  padding-bottom: 80px;
+}
+
+@media (max-width: 768px) {
+  .about,
+  .experience,
+  .skills,
+  .projects,
+  .education,
+  .contact {
+    padding-top: 24px;
+    padding-bottom: 48px;
+  }
+}
+
+/* The skills marquee brought its own 32px bottom margin, which stacked on top
+   of the section padding and made skills->projects 152px while every other
+   gap was 120px. The section rhythm owns that space now. */
+.skills .marquee-wrap {
+  margin-bottom: 0;
+}
+
+/* The hero is a full-height screen, so its trailing space depended on the
+   viewport: 89px on desktop but 0 on mobile, leaving only 24px before the
+   About header. Pin it so the first gap matches the rest of the page. */
+@media (max-width: 768px) {
+  .home-screen {
+    padding-bottom: 48px;
+  }
+}
+
+/* ============================================================
+   Skills: grouped category cards, with the marquee kept below
+   ============================================================ */
+
+.skill-groups {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.skill-group {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 20px;
+  height: 100%;
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+}
+
+.skill-group:hover {
+  border-color: rgba(139, 56, 164, 0.45);
+  background: rgba(139, 56, 164, 0.05);
+  transform: translateY(-3px);
+}
+
+.skill-group-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--white);
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+
+.skill-group-head h3 i {
+  color: var(--main-color);
+  font-size: 14px;
+}
+
+.skill-group-head p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.skill-group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  color: var(--gray);
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.skill-chip i {
+  font-size: 13px;
+  color: var(--skill-color);
+}
+
+.skill-chip:hover {
+  color: var(--white);
+  border-color: rgba(139, 56, 164, 0.4);
+}
+
+@media (max-width: 900px) {
+  .skill-groups {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-group:hover {
+    transform: none;
+  }
+}
+
+/* Education is a single card and only ~210px tall, so on a taller monitor
+   Education and Contact could share one screen (measured span: 829px).
+   A deliberate break before the closing Contact section pushes that pair
+   past 1000px. Kept to desktop because the mobile sections are already tall
+   enough (projects alone is ~1700px there) and the rhythm holds at 72px. */
+.education {
+  padding-bottom: 260px;
+}
+
+@media (max-width: 768px) {
+  .education {
+    padding-bottom: 48px;
+  }
+}
+
+/* ============================================================
+   Skills: hover reveal at the bottom of each card (desktop only)
+   ============================================================ */
+
+/* Equal-height cards with the footer pinned to the bottom via margin-top:auto.
+   The detail line always occupies its natural height, so revealing it on hover
+   changes no layout height and the page cannot shift under the pointer. */
+.skill-groups {
+  align-items: stretch;
+}
+
+.skill-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.skill-group-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Hover reveal, gated on the hover capability rather than width alone. Touch
+   screens can match :hover on tap and leave the line stuck on, so @media
+   (hover: hover) is doing the real work here; the width is just a second
+   guard for narrow desktop windows. */
+@media (hover: hover) and (min-width: 901px) {
+  .skill-group-foot {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .skill-group:hover .skill-group-foot,
+  .skill-group:focus-within .skill-group-foot {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile drops the category cards entirely and keeps only the scrolling
+   marquee, which is what Skills looked like before the cards were added.
+   The cards need three columns to read as a grid and turn into a tall stack
+   of boxes on a phone, so they are not a good fit at this width. */
+@media (max-width: 900px) {
+  .skill-groups {
+    display: none;
+  }
+
+  .skill-group-foot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-group-foot {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Desktop keeps only the category cards. The marquee is the mobile
+   presentation now; showing both meant the same twelve skills appeared twice
+   within one section, which read as repetition rather than depth. */
+@media (min-width: 901px) {
+  .marquee-wrap {
+    display: none;
+  }
+}
