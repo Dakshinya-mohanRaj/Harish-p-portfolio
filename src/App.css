@@ -564,6 +564,27 @@ html {
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--skill-color) 30%, transparent));
 }
 
+.skill-tile .skill-logo,
+.skill-chip .skill-logo {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: var(--skill-color);
+  -webkit-mask: var(--skill-logo) center / 100% 100% no-repeat;
+  mask: var(--skill-logo) center / 100% 100% no-repeat;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.skill-tile .skill-logo {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--skill-color) 30%, transparent));
+}
+
+.skill-chip .skill-logo {
+  width: 14px;
+  height: 14px;
+}
+
 .skill-tile span {
   font-size: 13px;
   color: var(--gray);
@@ -578,6 +599,11 @@ html {
 }
 
 .skill-tile:hover i {
+  filter: drop-shadow(0 0 10px var(--skill-color));
+  transform: scale(1.15);
+}
+
+.skill-tile:hover .skill-logo {
   filter: drop-shadow(0 0 10px var(--skill-color));
   transform: scale(1.15);
 }
@@ -1153,6 +1179,11 @@ html {
 
   .skill-tile i {
     font-size: 16px;
+  }
+
+  .skill-tile .skill-logo {
+    width: 16px;
+    height: 16px;
   }
 
   .skill-tile span {
@@ -2270,5 +2301,174 @@ html {
 @media (min-width: 901px) {
   .marquee-wrap {
     display: none;
+  }
+}
+
+/* ============================================================
+   ABOUT: digital ID card redesign
+   Appended below the frozen zone on purpose. .about, .about-layout,
+   .about-text, .about-intro and .about-visual are declared earlier in the
+   file and must stay byte-identical, so every override below leans on the
+   later-cascade instead of editing them.
+   ============================================================ */
+
+.about-id {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.about-id > *:not(.about-atmos) {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- atmosphere ------------------------------------------------ */
+
+.about-atmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.about-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+}
+
+.about-blob-1 {
+  top: 6%;
+  right: 4%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(
+    circle,
+    rgba(139, 56, 164, 0.18),
+    transparent 70%
+  );
+}
+
+.about-blob-2 {
+  bottom: 2%;
+  left: -6%;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(
+    circle,
+    rgba(168, 85, 247, 0.1),
+    transparent 70%
+  );
+}
+
+.about-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+      rgba(139, 56, 164, 0.055) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(139, 56, 164, 0.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(
+    ellipse at 70% 40%,
+    #000 0%,
+    transparent 72%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse at 70% 40%,
+    #000 0%,
+    transparent 72%
+  );
+}
+
+.about-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(196, 132, 252, 0.75);
+  box-shadow: 0 0 6px rgba(168, 85, 247, 0.7);
+  animation-name: aboutDrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes aboutDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
+  }
+
+  50% {
+    transform: translate3d(10px, -22px, 0);
+    opacity: 0.75;
+  }
+}
+
+/* --- layout --------------------------------------------------- */
+
+.about-id .about-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 52px;
+}
+
+.about-id .about-text {
+  max-width: 940px;
+}
+
+.about-id .about-intro {
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--white);
+  margin-bottom: 18px;
+}
+
+/* Gradient neon on SEO / AEO / GEO. The flat colour is declared first as the
+   fallback: -webkit-text-fill-color:transparent makes the text invisible
+   rather than merely plain if background-clip:text is ever unsupported, which
+   is not a risk worth taking for a decorative flourish. */
+.seo-neon {
+  color: #c084fc;
+  font-weight: 600;
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .seo-neon {
+    background: linear-gradient(95deg, #c084fc 0%, #e879f9 55%, #a855f7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* --- responsive ----------------------------------------------- */
+
+@media (max-width: 1024px) {
+  .about-id .about-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+@media (max-width: 900px) {
+  .about-id .about-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+}
+
+@media (max-width: 560px) {
+  .about-id .about-intro {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-particle {
+    animation: none !important;
   }
 }

@@ -8,13 +8,16 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "fetch:images": "node scripts/fetch-project-images.mjs"
+    "fetch:images": "node scripts/fetch-project-images.mjs",
+    "gen:card-holo": "node scripts/generate-card-holo.mjs"
   },
   "dependencies": {
+    "framer-motion": "^14.0.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
   "devDependencies": {
+    "@huggingface/inference": "^4.13.31",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",

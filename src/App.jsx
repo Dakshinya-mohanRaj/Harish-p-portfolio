@@ -10,6 +10,7 @@ import useScrollProgress from './hooks/useScrollProgress';
 /* Module-level so the identity is stable across renders; the scroll-spy
    effect keys off it and would otherwise re-subscribe on every render. */
 const SPY_IDS = navLinks.map((item) => item.href.replace('#', ''));
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   about,
   contact,
@@ -20,7 +21,6 @@ import {
   profile,
   projects,
   quote,
-  serpFeatures,
   skills,
 } from './data';
 
@@ -276,7 +276,7 @@ const Projects = ({ onSelect }) => {
     <section id="projects" className="projects">
       <RevealDiv>
         <div className="section-header">
-          <h2 className="mono"><span className="purple">#</span>projects</h2>
+          <h2 className="mono"><span className="purple">#</span>Projects</h2>
           <div className="line"></div>
         </div>
       </RevealDiv>
@@ -471,12 +471,26 @@ const ProjectModal = ({ project, onClose }) => {
   );
 };
 
+const SkillIcon = ({ icon, logo }) => {
+  if (logo) {
+    return (
+      <span
+        className="skill-logo"
+        style={{ '--skill-logo': `url(/icons/${logo}.svg)` }}
+        aria-hidden="true"
+      />
+    );
+  }
+
+  return <i className={`fas fa-${icon}`} aria-hidden="true"></i>;
+};
+
 const Skills = () => {
   const { row1, row2, groups } = skills;
 
-  const SkillTile = ({ icon, name, color }) => (
+  const SkillTile = ({ icon, logo, name, color }) => (
     <div className="skill-tile" style={{ '--skill-color': color }}>
-      <i className={`fab fa-${icon}`}></i>
+      <SkillIcon icon={icon} logo={logo} />
       <span className="mono">{name}</span>
     </div>
   );
@@ -485,7 +499,7 @@ const Skills = () => {
     <section id="skills" className="skills">
       <RevealDiv>
         <div className="section-header">
-          <h2 className="mono"><span className="purple">#</span>skills</h2>
+          <h2 className="mono"><span className="purple">#</span>Skills</h2>
           <div className="line"></div>
         </div>
       </RevealDiv>
@@ -512,7 +526,7 @@ const Skills = () => {
                   className="skill-chip"
                   style={{ '--skill-color': s.color }}
                 >
-                  <i className={`fab fa-${s.icon}`}></i>
+                  <SkillIcon icon={s.icon} logo={s.logo} />
                   <span className="mono">{s.name}</span>
                 </span>
               ))}
@@ -546,131 +560,93 @@ const Skills = () => {
   );
 };
 
-const About = () => (
-  <section id="about" className="about">
-    <RevealDiv>
-      <div className="section-header">
-        <h2 className="mono"><span className="purple">#</span>{about.heading}</h2>
-        <div className="line"></div>
-      </div>
-    </RevealDiv>
-    <div className="about-layout">
-      <RevealDiv className="about-text" delay={100}>
-        <p className="about-intro">{about.intro}</p>
-        {about.paragraphs.map((text, i) => (
-          <p key={i} className="gray">
-            {text}
-          </p>
-        ))}
-      </RevealDiv>
-      <RevealDiv className="about-visual" delay={300}>
-        <AboutPanel />
-      </RevealDiv>
-    </div>
-  </section>
-);
+/* Neon accent on the three search acronyms. Splitting on the token keeps the
+   surrounding sentence text exactly as written in the data file. */
+const NEON_TOKENS = new Set(['SEO', 'AEO', 'GEO']);
 
-const SERP_QUERY = 'seo analyst chennai';
-
-/* Types the mock search query out character by character once the panel is
-   in view. The finished string also sits in a visually hidden span, so the
-   query is never missing for screen readers or for anything that reads the
-   DOM before the animation finishes. Honours prefers-reduced-motion by
-   rendering it immediately. Runs once on mount. */
-function AboutPanel() {
-  const [typed, setTyped] = useState('');
-  const [done, setDone] = useState(false);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTyped(SERP_QUERY);
-      setDone(true);
-      return;
-    }
-
-    let i = 0;
-    let interval = null;
-    const start = setTimeout(() => {
-      interval = setInterval(() => {
-        i += 1;
-        setTyped(SERP_QUERY.slice(0, i));
-        if (i >= SERP_QUERY.length) {
-          setDone(true);
-          clearInterval(interval);
-          interval = null;
-        }
-      }, 70);
-    }, 700);
-
-    return () => {
-      clearTimeout(start);
-      if (interval) clearInterval(interval);
-    };
-  }, []);
-
-  return (
-    <div className="serp-card">
-      <div className="serp-chrome">
-        <span className="serp-dots" aria-hidden="true">
-          <span className="serp-dot"></span>
-          <span className="serp-dot"></span>
-          <span className="serp-dot"></span>
-        </span>
-        <span className="serp-url mono">google.com/search</span>
-        <span className="serp-tag mono">illustrative</span>
-      </div>
-
-      <div className="serp-query">
-        <i className="fas fa-magnifying-glass serp-search" aria-hidden="true"></i>
-        <span className="sr-only">{SERP_QUERY}</span>
-        <span className="serp-typed" aria-hidden="true">
-          {typed}
-          {!done && <span className="seo-caret" />}
-        </span>
-      </div>
-
-      <div className="serp-body">
-        <div className="serp-result">
-          <span className="serp-rank mono">1</span>
-          <div className="serp-result-body">
-            <p className="serp-site mono">
-              {profile.terminalUser}.{profile.terminalHost}
-            </p>
-            <p className="serp-title">
-              {profile.fullName} &mdash; {profile.role}
-            </p>
-            <p className="serp-snippet gray">
-              <span className="purple">{about.stat.value}</span> {about.stat.label} &mdash;{' '}
-              {about.process[0].title.toLowerCase()}, {about.process[2].title.toLowerCase()}{' '}
-              and {about.process[4].title.toLowerCase()}.
-            </p>
-          </div>
-        </div>
-
-        <p className="serp-paa-head mono">
-          <span className="purple">?</span> people also ask
-        </p>
-        <div className="serp-paa">
-          {serpFeatures.map((f, i) => (
-            <div key={f.q} className="serp-paa-row" style={{ '--i': i }}>
-              <span className="serp-paa-q">{f.q}</span>
-              <span className="serp-paa-a mono gray">{f.a}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="serp-foot mono">
-        <span className="purple">$</span> serp_features
-        <span className="serp-focus">
-          {about.focus.map((f) => (
-            <span key={f} className="serp-focus-tag">{f}</span>
-          ))}
-        </span>
-      </div>
-    </div>
+function NeonText({ text }) {
+  const parts = text.split(/(SEO|AEO|GEO)/g);
+  return parts.map((part, i) =>
+    NEON_TOKENS.has(part) ? (
+      <span key={i} className="seo-neon">
+        {part}
+      </span>
+    ) : (
+      part
+    )
   );
 }
+
+const ABOUT_PARTICLES = [
+  { left: '4%', top: '22%', size: 3, delay: '0s', dur: '13s' },
+  { left: '11%', top: '68%', size: 2, delay: '1.6s', dur: '15s' },
+  { left: '19%', top: '38%', size: 2, delay: '3.1s', dur: '17s' },
+  { left: '27%', top: '82%', size: 3, delay: '0.8s', dur: '14s' },
+  { left: '62%', top: '12%', size: 2, delay: '2.4s', dur: '16s' },
+  { left: '71%', top: '58%', size: 3, delay: '4.2s', dur: '18s' },
+  { left: '80%', top: '26%', size: 2, delay: '1.1s', dur: '15s' },
+  { left: '88%', top: '74%', size: 3, delay: '3.6s', dur: '17s' },
+  { left: '95%', top: '40%', size: 2, delay: '2s', dur: '14s' },
+  { left: '46%', top: '90%', size: 2, delay: '5s', dur: '19s' },
+];
+
+const About = () => {
+  const reduce = useReducedMotion();
+  const ease = [0.22, 1, 0.36, 1];
+
+  return (
+    <section id="about" className="about about-id">
+      {/* Atmosphere: grid, two soft blobs, drifting motes. Decorative only and
+          non-interactive, so it can never sit between the pointer and content. */}
+      <div className="about-atmos" aria-hidden="true">
+        <span className="about-blob about-blob-1"></span>
+        <span className="about-blob about-blob-2"></span>
+        <span className="about-grid"></span>
+        {ABOUT_PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className="about-particle"
+            style={{
+              left: p.left,
+              top: p.top,
+              width: p.size,
+              height: p.size,
+              animationDelay: p.delay,
+              animationDuration: p.dur,
+            }}
+          ></span>
+        ))}
+      </div>
+
+      <RevealDiv>
+        <div className="section-header">
+          <h2 className="mono"><span className="purple">#</span>{about.heading}</h2>
+          <div className="line"></div>
+        </div>
+      </RevealDiv>
+
+      <div className="about-layout">
+        <div className="about-text">
+          <motion.div
+            className="about-copy"
+            initial={reduce ? false : { opacity: 0, y: 30 }}
+            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease }}
+          >
+            <h3 className="about-intro">{about.intro}</h3>
+            {about.paragraphs.map((text, i) => (
+              <p key={i} className="gray">
+                <NeonText text={text} />
+              </p>
+            ))}
+          </motion.div>
+        </div>
+
+      </div>
+    </section>
+  );
+};
 
 const Contact = () => {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -700,7 +676,7 @@ const Contact = () => {
       <div className="contact-inner">
         <RevealDiv>
           <div className="section-header" style={{ justifyContent: 'center' }}>
-            <h2 className="mono"><span className="purple">#</span>contacts</h2>
+            <h2 className="mono"><span className="purple">#</span>Contacts</h2>
           </div>
         </RevealDiv>
         <div className="contact-card">

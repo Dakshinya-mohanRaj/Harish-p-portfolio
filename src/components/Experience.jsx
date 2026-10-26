@@ -107,7 +107,7 @@ const Experience = () => {
   return (
     <section id="experience" className="experience">
       <div className="section-header">
-        <h2 className="mono"><span className="purple">#</span>experience</h2>
+        <h2 className="mono"><span className="purple">#</span>Experience</h2>
         <div className="line"></div>
       </div>
 

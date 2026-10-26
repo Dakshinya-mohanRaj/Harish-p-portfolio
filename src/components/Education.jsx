@@ -6,7 +6,7 @@ const Education = () => (
   <section id="education" className="education">
     <RevealDiv>
       <div className="section-header">
-        <h2 className="mono"><span className="purple">#</span>education</h2>
+        <h2 className="mono"><span className="purple">#</span>Education</h2>
         <div className="line"></div>
       </div>
     </RevealDiv>

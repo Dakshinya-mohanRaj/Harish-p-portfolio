@@ -49,7 +49,7 @@ export const quote = {
 };
 
 export const about = {
-  heading: 'about-me',
+  heading: 'About-me',
   intro: 'Behind the keywords',
   paragraphs: [
     "I'm Harish P, an SEO Analyst at Webdoux focused on building measurable search visibility through SEO, AEO, and GEO.",
@@ -90,18 +90,19 @@ export const terminalLines = [
 
 /* One source of truth for every skill. row1/row2 feed the marquee and the
    groups feed the category cards, so a skill is defined once and shows up in
-   both places with the same icon and colour. */
+   both places with the same icon and colour. Skills for real tools use their
+   official logo from /public/icons; the rest use a solid Font Awesome icon. */
 const allSkills = [
-  { icon: 'wordpress', name: 'WordPress SEO', color: '#8b38a4' },
+  { icon: 'wordpress', logo: 'wordpress', name: 'WordPress SEO', color: '#21759B' },
   { icon: 'sitemap', name: 'Technical SEO', color: '#3ECF8E' },
   { icon: 'magnifying-glass', name: 'Keyword research', color: '#1572B6' },
   { icon: 'file-lines', name: 'On-page SEO', color: '#E34F26' },
   { icon: 'pen-nib', name: 'Content Strategy', color: '#F24E1E' },
   { icon: 'chart-line', name: 'SEO Analytics', color: '#F05032' },
-  { icon: 'magnifying-glass', name: 'Google Search Console', color: '#F7DF1E' },
-  { icon: 'chart-column', name: 'GA4', color: '#F7DF1E' },
-  { icon: 'gauge-high', name: 'Semrush', color: '#61DAFB' },
-  { icon: 'table', name: 'Looker Studio', color: '#007396' },
+  { icon: 'googlesearchconsole', logo: 'googlesearchconsole', name: 'Google Search Console', color: '#4285F4' },
+  { icon: 'googleanalytics', logo: 'googleanalytics', name: 'GA4', color: '#E37400' },
+  { icon: 'semrush', logo: 'semrush', name: 'Semrush', color: '#FF642D' },
+  { icon: 'looker', logo: 'looker', name: 'Looker Studio', color: '#4285F4' },
   { icon: 'badge-check', name: 'E-E-A-T', color: '#8b38a4' },
   { icon: 'triangle-exclamation', name: 'YMYL', color: '#F05032' },
 ];
