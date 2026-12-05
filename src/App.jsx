@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 import heroImg from './assets/hero.jpeg';
 import RevealDiv from './components/Reveal';
@@ -229,48 +229,105 @@ const Quote = () => (
   </div>
 );
 
+const PROJECT_ORDER = [
+  'ponjesly-hospitals',
+  'ace-renewtech',
+  'nagman-instruments',
+  'gandhimathi-constructions',
+  'sai-marriage-catering',
+];
+
+const projectIcon = (p) => {
+  const m = `${p.meta} ${p.title}`.toLowerCase();
+  if (m.includes('hospital') || m.includes('health')) return 'hospital';
+  if (m.includes('solar') || m.includes('renew')) return 'solar-panel';
+  if (m.includes('instrument') || m.includes('calibration')) return 'gauge-high';
+  if (m.includes('construction') || m.includes('residential')) return 'building';
+  if (m.includes('catering') || m.includes('wedding') || m.includes('marriage')) return 'utensils';
+  return 'chart-line';
+};
+
 const Projects = ({ onSelect }) => {
-  const [showAll, setShowAll] = useState(false);
-  const PREVIEW = 3;
-  const visible = showAll ? projects : projects.slice(0, PREVIEW);
-  const hidden = projects.length - PREVIEW;
+  const reduce = useReducedMotion();
+  const ordered = PROJECT_ORDER.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+  const total = ordered.length;
+  const [active, setActive] = useState(0);
+  const [dir, setDir] = useState(0);
+  const drag = useRef({ down: false, x: 0, y: 0, moved: false, pid: null });
+  const suppressClick = useRef(false);
+  const [dragX, setDragX] = useState(0);
 
-  /* Collapsing removes rows that sit *above* the button, so the page gets
-     shorter and everything below the button slides up under a scroll
-     position that never changes. The result is that clicking "Show less"
-     appears to fling the viewport down to the contact section.
-     Remember where the button was on screen, then put it back in the same
-     spot once the new row set has been committed. useLayoutEffect runs
-     after the DOM change but before paint, so there is no visible jump. */
-  const moreRef = useRef(null);
-  const anchorTop = useRef(null);
-
-  const toggleAll = () => {
-    const btn = moreRef.current;
-    anchorTop.current = btn ? btn.getBoundingClientRect().top : null;
-    setShowAll((v) => !v);
+  const go = (nextDir) => {
+    setDir(nextDir);
+    setActive((i) => (i + nextDir + total) % total);
+  };
+  const goTo = (i) => {
+    if (i === active) return;
+    const forward = (i - active + total) % total;
+    const backward = (active - i + total) % total;
+    setDir(forward <= backward ? 1 : -1);
+    setActive(i);
   };
 
-  useLayoutEffect(() => {
-    const btn = moreRef.current;
-    if (anchorTop.current === null || !btn) return;
-    const delta = btn.getBoundingClientRect().top - anchorTop.current;
-    anchorTop.current = null;
-    /* behavior:'auto' overrides the page's smooth scrolling, which would
-       otherwise animate the correction and look like a second jump. */
-    if (delta) window.scrollBy({ top: delta, left: 0, behavior: 'auto' });
-  }, [showAll]);
-
-  const thumb = (p) => {
-    if (p.cardImage) return p.cardImage;
-    const report = getReport(p);
-    const first = report && report.find((s) => s.images.length)?.images[0];
-    return first
-      ? first.src
-      : `data:image/svg+xml,${encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#1b141f"/><text x="300" y="215" font-family="Helvetica,Arial,sans-serif" font-size="150" font-weight="700" fill="#8b38a4" fill-opacity="0.55" text-anchor="middle">${p.title.charAt(0)}</text></svg>`,
-        )}`;
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
   };
+
+  const onPointerDown = (e) => {
+    if (e.target.closest('button')) return;
+    drag.current = { down: true, x: e.clientX, y: e.clientY, moved: false, pid: e.pointerId };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e) => {
+    if (!drag.current.down) return;
+    const dx = e.clientX - drag.current.x;
+    const dy = e.clientY - drag.current.y;
+    if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+      drag.current.moved = true;
+      setDragX(dx);
+    }
+  };
+  const onPointerUp = (e) => {
+    if (!drag.current.down) return;
+    const dx = e.clientX - drag.current.x;
+    const moved = drag.current.moved;
+    drag.current.down = false;
+    drag.current.moved = false;
+    setDragX(0);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (moved && Math.abs(dx) > 45) {
+      suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 0);
+      go(dx < 0 ? 1 : -1);
+    } else if (moved) {
+      suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 0);
+    }
+  };
+
+  const slotOf = (i) => {
+    if (i === active) return 'center';
+    if (i === (active - 1 + total) % total) return 'left';
+    if (i === (active + 1) % total) return 'right';
+    return 'hidden';
+  };
+
+  const cardStyle = (slot) => {
+    if (reduce) {
+      if (slot === 'center') return { x: 0, scale: 1, opacity: 1, zIndex: 5, rotateY: 0, z: 0 };
+      if (slot === 'left') return { x: '-62%', scale: 0.9, opacity: 0, zIndex: 1, rotateY: 0, z: 0 };
+      if (slot === 'right') return { x: '62%', scale: 0.9, opacity: 0, zIndex: 1, rotateY: 0, z: 0 };
+      return { x: 0, scale: 0.9, opacity: 0, zIndex: 0, rotateY: 0, z: 0 };
+    }
+    const dragShift = slot === 'center' ? dragX * 0.18 : slot === 'left' ? dragX * 0.06 : slot === 'right' ? dragX * 0.06 : 0;
+    if (slot === 'center') return { x: dragShift, scale: 1, opacity: 1, zIndex: 5, rotateY: dragX * -0.012, z: 60 };
+    if (slot === 'left') return { x: `calc(-56% + ${dragShift}px)`, scale: 0.84, opacity: 0.58, zIndex: 3, rotateY: 28, z: -120 };
+    if (slot === 'right') return { x: `calc(56% + ${dragShift}px)`, scale: 0.84, opacity: 0.58, zIndex: 3, rotateY: -28, z: -120 };
+    return { x: dir >= 0 ? '95%' : '-95%', scale: 0.7, opacity: 0, zIndex: 0, rotateY: dir >= 0 ? -35 : 35, z: -220 };
+  };
+
+  const spring = reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 260, damping: 28, mass: 0.9 };
 
   return (
     <section id="projects" className="projects">
@@ -280,63 +337,121 @@ const Projects = ({ onSelect }) => {
           <div className="line"></div>
         </div>
       </RevealDiv>
-      <div className="projects-list" id="projects-list">
-        {visible.map((p, i) => (
-          <RevealDiv key={p.title} delay={i * 150}>
-            <div
-              className="project-row is-clickable"
-              role="button"
-              tabIndex={0}
-              aria-haspopup="dialog"
-              aria-label={`Open details for ${p.title}`}
-              onClick={() => onSelect(p)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelect(p);
-                }
-              }}
-            >
-              <div className="project-img-wrap">
-                <img src={thumb(p)} alt="" loading="lazy" />
-                <div className="project-img-overlay"></div>
-              </div>
-              <div className="project-info">
-                <div className="project-tech-row">
-                  {p.tech.map((t, j) => (
-                    <span key={j} className="tech-tag mono">{t}</span>
-                  ))}
-                </div>
-                <h3 className="project-title">{p.title}</h3>
-                <p className="project-desc gray">{p.desc}</p>
-                <span className="project-link mono">
-                  View details <i className="fas fa-arrow-right"></i>
-                </span>
-              </div>
-            </div>
-          </RevealDiv>
-        ))}
-      </div>
-      {/* Single control for both directions. It stays put after expanding so
-          the list can be collapsed again — rendering it only while collapsed
-          (the old behaviour) left no way back. */}
-      {hidden > 0 && (
-        <div className="projects-more">
-          <button
-            type="button"
-            ref={moreRef}
-            className="projects-more-btn mono"
-            onClick={toggleAll}
-            aria-expanded={showAll}
-            aria-controls="projects-list"
+
+      <div className="deck" onKeyDown={onKeyDown}>
+        <div className="deck-stage-wrap">
+          <button type="button" className="deck-nav deck-nav-prev" onClick={() => go(-1)} aria-label="Previous project">
+            <i className="fas fa-arrow-left" aria-hidden="true"></i>
+          </button>
+
+          <div
+            className="deck-stage"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Project showcase"
+            tabIndex={0}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
           >
-            <i className={`fas ${showAll ? 'fa-minus' : 'fa-plus'}`}></i>{' '}
-            {showAll
-              ? 'Show less'
-              : `${hidden} more ${hidden === 1 ? 'project' : 'projects'}`}
+            <div className="deck-perspective">
+              {ordered.map((p, i) => {
+                const slot = slotOf(i);
+                const isActive = slot === 'center';
+                const report = getReport(p);
+                const shots = report ? report.reduce((a, s) => a + s.images.length, 0) : 0;
+                const sections = report ? report.length : 0;
+                const anim = cardStyle(slot);
+                return (
+                  <motion.article
+                    key={p.slug}
+                    className={`deck-card ${isActive ? 'is-active' : ''} slot-${slot}`}
+                    animate={{
+                      x: anim.x,
+                      scale: anim.scale,
+                      opacity: anim.opacity,
+                      rotateY: anim.rotateY,
+                      z: anim.z,
+                    }}
+                    transition={spring}
+                    style={{ zIndex: anim.zIndex }}
+                    aria-hidden={!isActive}
+                    onClick={() => {
+                      if (suppressClick.current) return;
+                      if (isActive) onSelect(p);
+                      else goTo(i);
+                    }}
+                  >
+                    <div className="deck-card-glow" aria-hidden="true"></div>
+                    <div className="deck-card-media">
+                      <img src={p.cardImage} alt={`${p.title} preview`} loading="lazy" draggable="false" />
+                      <div className="deck-card-media-scrim" aria-hidden="true"></div>
+                      <div className="deck-card-badge mono">
+                        <i className={`fas fa-${projectIcon(p)}`} aria-hidden="true"></i>
+                        <span>{String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+                      </div>
+                    </div>
+                    <div className="deck-card-body">
+                      <p className="deck-card-category mono">
+                        <span className="purple" aria-hidden="true">//</span> {p.meta}
+                      </p>
+                      <h3 className="deck-card-title">{p.title}</h3>
+                      <div className="deck-card-metrics">
+                        {p.metrics.map((m) => (
+                          <div key={m.label} className="deck-metric">
+                            <span className="deck-metric-value mono">{m.value}</span>
+                            <span className="deck-metric-label">{m.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="deck-card-foot">
+                        <span className="deck-report-meta mono gray">
+                          <i className="fas fa-file-lines" aria-hidden="true"></i>
+                          {report ? `${sections} sections · ${shots} shots` : 'Report coming soon'}
+                        </span>
+                        <button
+                          type="button"
+                          className="deck-view-btn mono"
+                          onClick={(e) => { e.stopPropagation(); onSelect(p); }}
+                          aria-label={`View SEO report for ${p.title}`}
+                          tabIndex={isActive ? 0 : -1}
+                        >
+                          View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          </div>
+
+          <button type="button" className="deck-nav deck-nav-next" onClick={() => go(1)} aria-label="Next project">
+            <i className="fas fa-arrow-right" aria-hidden="true"></i>
           </button>
         </div>
-      )}
+
+        <div className="deck-dots" role="tablist" aria-label="Project navigation">
+          {ordered.map((p, i) => (
+            <button
+              key={p.slug}
+              type="button"
+              role="tab"
+              className={`deck-dot ${i === active ? 'is-active' : ''}`}
+              aria-label={`Go to ${p.title}`}
+              aria-selected={i === active}
+              aria-current={i === active ? 'true' : undefined}
+              onClick={() => goTo(i)}
+            >
+              <span className="deck-dot-bar"></span>
+            </button>
+          ))}
+        </div>
+        <p className="deck-hint mono gray" aria-hidden="true">
+          <i className="fas fa-arrows-left-right"></i> drag or use arrows
+        </p>
+      </div>
     </section>
   );
 };
@@ -486,7 +601,7 @@ const SkillIcon = ({ icon, logo }) => {
 };
 
 const Skills = () => {
-  const { row1, row2, groups } = skills;
+  const { row1, row2 } = skills;
 
   const SkillTile = ({ icon, logo, name, color }) => (
     <div className="skill-tile" style={{ '--skill-color': color }}>
@@ -503,42 +618,6 @@ const Skills = () => {
           <div className="line"></div>
         </div>
       </RevealDiv>
-
-      {/* Grouped cards rather than the marquee alone. The marquee is only
-          190px tall on its own, which is thin enough that it shared a
-          viewport with the Experience section above and the two read as one
-          block. Static cards give Skills real height and leave the skill
-          names as scannable text instead of text scrolling past. */}
-      <div className="skill-groups">
-        {groups.map((group, i) => (
-          <RevealDiv key={group.title} className="skill-group" delay={i * 90}>
-            <div className="skill-group-head">
-              <h3 className="mono">
-                <i className={`fas fa-${group.icon}`}></i>
-                <span className="purple">//</span> {group.title}
-              </h3>
-              <p className="gray">{group.blurb}</p>
-            </div>
-            <div className="skill-group-list">
-              {group.items.map((s) => (
-                <span
-                  key={s.name}
-                  className="skill-chip"
-                  style={{ '--skill-color': s.color }}
-                >
-                  <SkillIcon icon={s.icon} logo={s.logo} />
-                  <span className="mono">{s.name}</span>
-                </span>
-              ))}
-            </div>
-            {/* Desktop only: a closer line that fades up at the bottom of the
-                card on hover. The space is always reserved so revealing it
-                changes no layout height, and display:none on small screens so
-                mobile is byte-for-byte what it was before. */}
-            <p className="skill-group-foot gray">{group.detail}</p>
-          </RevealDiv>
-        ))}
-      </div>
 
       <div className="marquee-wrap">
         <div className="marquee-row marquee-lr">

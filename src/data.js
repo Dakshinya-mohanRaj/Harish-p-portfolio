@@ -88,10 +88,10 @@ export const terminalLines = [
   { prefix: '', text: 'Ranking pages on page 1 ✨' },
 ];
 
-/* One source of truth for every skill. row1/row2 feed the marquee and the
-   groups feed the category cards, so a skill is defined once and shows up in
-   both places with the same icon and colour. Skills for real tools use their
-   official logo from /public/icons; the rest use a solid Font Awesome icon. */
+/* One source of truth for every skill. row1/row2 feed the two marquee rows
+   that are the Skills presentation at every width. Skills for real tools use
+   their official logo from /public/icons; the rest use a solid Font Awesome
+   icon. */
 const allSkills = [
   { icon: 'wordpress', logo: 'wordpress', name: 'WordPress SEO', color: '#21759B' },
   { icon: 'sitemap', name: 'Technical SEO', color: '#3ECF8E' },
@@ -107,45 +107,9 @@ const allSkills = [
   { icon: 'triangle-exclamation', name: 'YMYL', color: '#F05032' },
 ];
 
-const skill = (name) => allSkills.find((s) => s.name === name);
-
 export const skills = {
   row1: allSkills.slice(0, 6),
   row2: allSkills.slice(6),
-  groups: [
-    {
-      icon: 'sitemap',
-      title: 'seo-practice',
-      blurb: 'What I optimise day to day',
-      detail: 'Crawl and structure work, keyword mapping and on-page fixes that decide which pages are eligible to rank and for which terms.',
-      items: [
-        skill('On-page SEO'),
-        skill('Technical SEO'),
-        skill('Keyword research'),
-        skill('Content Strategy'),
-      ],
-    },
-    {
-      icon: 'chart-line',
-      title: 'measurement',
-      blurb: 'How I prove the work moved',
-      detail: 'Rankings, clicks and conversions tracked across GA4 and Search Console, reported through Semrush and Looker Studio.',
-      items: [
-        skill('SEO Analytics'),
-        skill('GA4'),
-        skill('Google Search Console'),
-        skill('Semrush'),
-        skill('Looker Studio'),
-      ],
-    },
-    {
-      icon: 'badge-check',
-      title: 'authority-and-platforms',
-      blurb: 'Trust signals and CMS work',
-      detail: 'E-E-A-T and YMYL review for trust-sensitive pages, plus day-to-day WordPress SEO on live sites.',
-      items: [skill('E-E-A-T'), skill('YMYL'), skill('WordPress SEO')],
-    },
-  ],
 };
 
 export const projects = [
