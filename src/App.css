@@ -987,6 +987,10 @@
   gap: clamp(14px, 2.2vw, 20px);
 }
 
+.skill-cards > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .skill-card {
   position: relative;
   height: 100%;
@@ -1105,6 +1109,29 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.skills-tabs > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.skills-tabs > :last-child:nth-child(odd) .skill-tab-inner {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.skills-tabs > :last-child:nth-child(odd) .skill-tab-top {
+  display: contents;
+}
+
+.skills-tabs > :last-child:nth-child(odd) .skill-tab-title {
+  order: 2;
+}
+
+.skills-tabs > :last-child:nth-child(odd) .skill-tab-count {
+  order: 3;
+  margin-left: auto;
 }
 
 .skill-tab {

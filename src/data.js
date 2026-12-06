@@ -73,7 +73,7 @@ export const terminalLines = [
   { prefix: '', text: 'Ranking pages on page 1 ✨' },
 ];
 
-/* SEO expertise, grouped into the four areas the portfolio presents as cards. */
+/* SEO expertise, grouped into the areas the portfolio presents as cards. */
 export const skills = {
   groups: [
     {
@@ -115,6 +115,7 @@ export const skills = {
         'Meta Tags Optimization',
         'Content Optimization',
         'Featured Snippets',
+        'Blog Automation',
       ],
     },
     {
