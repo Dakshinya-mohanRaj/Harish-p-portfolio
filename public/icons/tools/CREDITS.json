@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Google Tag Manager",
+    "file": "google-tag-manager.png",
+    "source": "https://www.gstatic.com/images/branding/product/2x/google_tag_manager_64dp.png",
+    "credit": "Official Google Tag Manager product icon (Google brand assets)",
+    "note": "128x128 PNG, transparent product icon."
+  },
+  {
+    "name": "Google Keyword Planner",
+    "file": "google-keyword-planner.svg",
+    "source": "https://cdn.simpleicons.org/googleads",
+    "credit": "Google Ads mark from Simple Icons",
+    "note": "Google Keyword Planner has no distinct public product icon, so the Google Ads mark from the same product family is used."
+  },
+  {
+    "name": "Google Business Profile",
+    "file": "google-business-profile.png",
+    "source": "https://www.gstatic.com/images/branding/product/2x/google_my_business_64dp.png",
+    "credit": "Official Google My Business product icon (Google brand assets)",
+    "note": "128x128 PNG. Google Business Profile is the current name for the former Google My Business product."
+  },
+  {
+    "name": "Screaming Frog",
+    "file": "screaming-frog-transparent.png",
+    "source": "https://www.google.com/s2/favicons?sz=256&domain=screamingfrog.co.uk",
+    "credit": "Screaming Frog brand favicon",
+    "note": "White background keyed out and the result cropped to the mark for the dark Tools cards; a subtle white CSS outline keeps the black mark visible. Original favicon retained as screaming-frog.png."
+  },
+  {
+    "name": "Ubersuggest",
+    "file": "ubersuggest-dark.svg",
+    "source": "https://ubersuggest.com/images/home/brand/ubersuggest-by-np-digital.svg",
+    "credit": "Official Ubersuggest by NP Digital wordmark",
+    "note": "Official wordmark adapted for dark cards: orange accent retained, dark wordmark set to #F5F2F8. Original retained as ubersuggest.svg."
+  },
+  {
+    "name": "Labrika",
+    "file": "labrika-transparent.png",
+    "source": "https://www.labrika.com/static/annex/index/en/v4/img/header/logo.png",
+    "credit": "Official Labrika header logo",
+    "note": "Opaque #15222A header background keyed out and the result cropped to the mark for the dark Tools cards. Original retained as labrika.png."
+  },
+  {
+    "name": "Localo",
+    "file": "localo.webp",
+    "source": "https://localo.com/assets/img/localo-logo.webp",
+    "credit": "Official Localo logo",
+    "note": "220x64 WebP wordmark from localo.com."
+  },
+  {
+    "name": "SE Ranking",
+    "file": "se-ranking-dark.svg",
+    "source": "https://seranking.com/wp-content/plugins/se-gutenberg-blocks/build/components/organisms/sister-products-section/images/se-ranking-logo-new.svg",
+    "credit": "Official SE Ranking logo",
+    "note": "Official wordmark adapted for dark cards: blue icon retained, dark wordmark set to #F5F3F7. Original retained as se-ranking.svg."
+  },
+  {
+    "name": "Microsoft Clarity",
+    "file": "microsoft-clarity.png",
+    "source": "https://www.google.com/s2/favicons?sz=256&domain=clarity.microsoft.com",
+    "credit": "Microsoft Clarity brand favicon",
+    "note": "256x256 PNG favicon committed locally."
+  }
+]

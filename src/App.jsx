@@ -4,6 +4,7 @@ import heroImg from './assets/hero.jpeg';
 import RevealDiv from './components/Reveal';
 import Experience from './components/Experience';
 import Education from './components/Education';
+import Tools from './components/Tools';
 import useScrollSpy from './hooks/useScrollSpy';
 import useScrollProgress from './hooks/useScrollProgress';
 
@@ -60,6 +61,7 @@ const App = () => {
         <About />
         <Experience />
         <Skills />
+        <Tools />
         <Projects onSelect={setActiveProject} />
         <Education />
         <Contact />
@@ -586,67 +588,69 @@ const ProjectModal = ({ project, onClose }) => {
   );
 };
 
-const SkillIcon = ({ icon, logo }) => {
-  if (logo) {
-    return (
-      <span
-        className="skill-logo"
-        style={{ '--skill-logo': `url(/icons/${logo}.svg)` }}
-        aria-hidden="true"
-      />
-    );
-  }
-
-  return <i className={`fas fa-${icon}`} aria-hidden="true"></i>;
-};
-
-const Skills = () => {
-  const { row1, row2 } = skills;
-
-  const SkillTile = ({ icon, logo, name, color }) => (
-    <div className="skill-tile" style={{ '--skill-color': color }}>
-      <SkillIcon icon={icon} logo={logo} />
-      <span className="mono">{name}</span>
-    </div>
-  );
-
-  return (
-    <section id="skills" className="skills">
-      <RevealDiv>
-        <div className="section-header">
-          <h2 className="mono"><span className="purple">#</span>Skills</h2>
-          <div className="line"></div>
-        </div>
-      </RevealDiv>
-
-      <div className="marquee-wrap">
-        <div className="marquee-row marquee-lr">
-          <div className="marquee-track">
-            {[...row1, ...row1, ...row1].map((s, i) => (
-              <SkillTile key={i} {...s} />
-            ))}
-          </div>
-        </div>
-        <div className="marquee-row marquee-rl">
-          <div className="marquee-track">
-            {[...row2, ...row2, ...row2].map((s, i) => (
-              <SkillTile key={i} {...s} />
-            ))}
-          </div>
-        </div>
+const Skills = () => (
+  <section id="skills" className="skills">
+    <RevealDiv>
+      <div className="section-header">
+        <h2 className="mono"><span className="purple">#</span>Skills</h2>
+        <div className="line"></div>
       </div>
-    </section>
-  );
-};
+    </RevealDiv>
 
-/* Neon accent on the three search acronyms. Splitting on the token keeps the
-   surrounding sentence text exactly as written in the data file. */
-const NEON_TOKENS = new Set(['SEO', 'AEO', 'GEO']);
+    <div className="skill-cards">
+      {skills.groups.map((group, i) => (
+        <RevealDiv key={group.title} className="skill-card" delay={i * 90}>
+          <div className="skill-card-head">
+            <span className="skill-card-icon" aria-hidden="true">
+              <i className={`fas fa-${group.icon}`}></i>
+            </span>
+            <div>
+              <h3 className="mono">{group.title}</h3>
+              <p className="gray">{group.blurb}</p>
+            </div>
+          </div>
+          <ul className="skill-list">
+            {group.items.map((item) => (
+              <li key={item} className="skill-pill">{item}</li>
+            ))}
+          </ul>
+        </RevealDiv>
+      ))}
+    </div>
+  </section>
+);
+
+/* Purple accent on the phrases that carry the About narrative. Longest
+   phrases are tried first so overlapping phrases like "sustainable organic
+   growth" win over the shorter "organic growth". */
+const HIGHLIGHT_PHRASES = [
+  'Answer Engine Optimization (AEO)',
+  'Generative Engine Optimization (GEO)',
+  'AI-powered search optimization',
+  'data-driven SEO strategies',
+  'technical optimization',
+  'search performance analysis',
+  'sustainable organic growth',
+  'strategic optimization',
+  '2 years of experience',
+  'traditional SEO',
+  'organic traffic',
+  'Webdoux Pvt. Ltd.',
+  'SEO Analyst',
+  'organic growth',
+].sort((a, b) => b.length - a.length);
+
+const HIGHLIGHT_SET = new Set(HIGHLIGHT_PHRASES);
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const HIGHLIGHT_RE = new RegExp(
+  `(${HIGHLIGHT_PHRASES.map(escapeRegExp).join('|')})`,
+  'g'
+);
 
 function NeonText({ text }) {
-  const parts = text.split(/(SEO|AEO|GEO)/g);
+  const parts = text.split(HIGHLIGHT_RE);
   return parts.map((part, i) =>
-    NEON_TOKENS.has(part) ? (
+    HIGHLIGHT_SET.has(part) ? (
       <span key={i} className="seo-neon">
         {part}
       </span>
@@ -670,8 +674,9 @@ const ABOUT_PARTICLES = [
 ];
 
 const About = () => {
-  const reduce = useReducedMotion();
-  const ease = [0.22, 1, 0.36, 1];
+  const introWords = about.subheading.split(' ');
+  const introLead = introWords.slice(0, -2).join(' ');
+  const introTail = introWords.slice(-2).join(' ');
 
   return (
     <section id="about" className="about about-id">
@@ -704,24 +709,34 @@ const About = () => {
         </div>
       </RevealDiv>
 
-      <div className="about-layout">
-        <div className="about-text">
-          <motion.div
-            className="about-copy"
-            initial={reduce ? false : { opacity: 0, y: 30 }}
-            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, ease }}
-          >
-            <h3 className="about-intro">{about.intro}</h3>
-            {about.paragraphs.map((text, i) => (
-              <p key={i} className="gray">
+      <div className="about-editorial">
+        <RevealDiv className="about-aside">
+          <p className="about-kicker mono">{about.kicker}</p>
+          <h3 className="about-intro">
+            {introLead}
+            <span className="about-intro-tail">{introTail}</span>
+          </h3>
+          <span className="about-rule" aria-hidden="true"></span>
+          <div className="about-meta mono">
+            <span>{profile.role}</span>
+            <span>{profile.company}</span>
+            <span>{profile.city}, India</span>
+          </div>
+        </RevealDiv>
+
+        <div className="about-body">
+          {about.paragraphs.map((text, i) => (
+            <RevealDiv
+              key={i}
+              className={`about-para${i === 0 ? ' is-lead' : ''}`}
+              delay={120 + i * 80}
+            >
+              <p className={i === 0 ? undefined : 'gray'}>
                 <NeonText text={text} />
               </p>
-            ))}
-          </motion.div>
+            </RevealDiv>
+          ))}
         </div>
-
       </div>
     </section>
   );

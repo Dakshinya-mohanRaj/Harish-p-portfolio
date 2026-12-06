@@ -50,29 +50,14 @@ export const quote = {
 
 export const about = {
   heading: 'About-me',
-  intro: 'Behind the keywords',
+  kicker: 'profile',
+  subheading: 'Behind the Search Strategy',
   paragraphs: [
-    "I'm Harish P, an SEO Analyst at Webdoux focused on building measurable search visibility through SEO, AEO, and GEO.",
-    'I work across WordPress SEO, technical SEO, keyword research, on-page optimization, content strategy, and SEO analytics — using tools like Google Search Console, GA4, Semrush, and Looker Studio.',
+    "I'm Harish P, a results-driven SEO Analyst with 2 years of experience in improving website visibility, organic traffic and search performance.",
+    'Currently working at Webdoux Pvt. Ltd., I specialize in developing data-driven SEO strategies, technical optimization and search performance analysis.',
+    'My expertise extends across traditional SEO and emerging AI-powered search optimization, including Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO).',
+    'I focus on identifying search opportunities, improving website performance and building sustainable organic growth through strategic optimization.',
   ],
-  stat: {
-    value: '5+',
-    label: 'Websites on Page 1',
-    detail:
-      'Page 1 visibility on Google through my SEO work, while I continue exploring how AEO and GEO can improve visibility across AI-powered search experiences.',
-  },
-  processTitle: 'seo_process',
-  process: [
-    { step: '01', title: 'Technical audit', detail: 'crawl, indexation, CWV, schema' },
-    { step: '02', title: 'Keyword research', detail: 'intent, volume, SERP mapping' },
-    { step: '03', title: 'On-page optimisation', detail: 'titles, meta, internal links' },
-    { step: '04', title: 'Content strategy', detail: 'briefs, topical clusters, E-E-A-T' },
-    { step: '05', title: 'Performance tracking', detail: 'GSC, GA4, rank & traffic review' },
-  ],
-  toolsTitle: 'stack',
-  tools: ['GSC', 'GA4', 'Semrush', 'Looker Studio', 'WordPress'],
-  focusTitle: 'focus',
-  focus: ['SEO', 'AEO', 'GEO'],
 };
 
 export const terminalLines = [
@@ -88,28 +73,85 @@ export const terminalLines = [
   { prefix: '', text: 'Ranking pages on page 1 ✨' },
 ];
 
-/* One source of truth for every skill. row1/row2 feed the two marquee rows
-   that are the Skills presentation at every width. Skills for real tools use
-   their official logo from /public/icons; the rest use a solid Font Awesome
-   icon. */
-const allSkills = [
-  { icon: 'wordpress', logo: 'wordpress', name: 'WordPress SEO', color: '#21759B' },
-  { icon: 'sitemap', name: 'Technical SEO', color: '#3ECF8E' },
-  { icon: 'magnifying-glass', name: 'Keyword research', color: '#1572B6' },
-  { icon: 'file-lines', name: 'On-page SEO', color: '#E34F26' },
-  { icon: 'pen-nib', name: 'Content Strategy', color: '#F24E1E' },
-  { icon: 'chart-line', name: 'SEO Analytics', color: '#F05032' },
-  { icon: 'googlesearchconsole', logo: 'googlesearchconsole', name: 'Google Search Console', color: '#4285F4' },
-  { icon: 'googleanalytics', logo: 'googleanalytics', name: 'GA4', color: '#E37400' },
-  { icon: 'semrush', logo: 'semrush', name: 'Semrush', color: '#FF642D' },
-  { icon: 'looker', logo: 'looker', name: 'Looker Studio', color: '#4285F4' },
-  { icon: 'badge-check', name: 'E-E-A-T', color: '#8b38a4' },
-  { icon: 'triangle-exclamation', name: 'YMYL', color: '#F05032' },
-];
-
+/* SEO expertise, grouped into the four areas the portfolio presents as cards. */
 export const skills = {
-  row1: allSkills.slice(0, 6),
-  row2: allSkills.slice(6),
+  groups: [
+    {
+      icon: 'bullseye',
+      title: 'SEO Strategy',
+      blurb: 'Planning, visibility and authority',
+      items: [
+        'SEO Strategy',
+        'On-Page SEO',
+        'Off-Page SEO',
+        'Local SEO',
+        'Link Building',
+        'Backlink Analysis',
+      ],
+    },
+    {
+      icon: 'gears',
+      title: 'Technical SEO',
+      blurb: 'Crawl, index and performance',
+      items: [
+        'Website Audits',
+        'Crawlability & Indexation',
+        'XML Sitemaps',
+        'Robots.txt',
+        'Canonical Tags',
+        'Schema Markup',
+        'Core Web Vitals',
+        'Page Speed Optimization',
+      ],
+    },
+    {
+      icon: 'magnifying-glass',
+      title: 'Content & Research',
+      blurb: 'Research, structure and optimisation',
+      items: [
+        'Keyword Research',
+        'Competitor Analysis',
+        'Content Gap Analysis',
+        'Meta Tags Optimization',
+        'Content Optimization',
+        'Featured Snippets',
+      ],
+    },
+    {
+      icon: 'robot',
+      title: 'AI Search Optimization',
+      blurb: 'Visibility across AI-powered search',
+      items: [
+        'Answer Engine Optimization (AEO)',
+        'Generative Engine Optimization (GEO)',
+        'Google AI Overviews Optimization',
+        'ChatGPT',
+        'Perplexity',
+      ],
+    },
+  ],
+};
+
+/* Tools are a separate section from the skills above, presented as two
+   horizontally scrolling logo rails. */
+export const tools = {
+  google: [
+    { name: 'Google Search Console', logo: '/icons/googlesearchconsole.svg' },
+    { name: 'Google Analytics', logo: '/icons/googleanalytics.svg' },
+    { name: 'Google Tag Manager', logo: '/icons/tools/google-tag-manager.png' },
+    { name: 'Google Keyword Planner', logo: '/icons/tools/google-keyword-planner.svg' },
+    { name: 'Google Business Profile', logo: '/icons/tools/google-business-profile.png' },
+  ],
+  seo: [
+    { name: 'Screaming Frog', logo: '/icons/tools/screaming-frog-transparent.png' },
+    { name: 'Semrush', logo: '/icons/semrush.svg' },
+    { name: 'Ubersuggest', logo: '/icons/tools/ubersuggest-dark.svg' },
+    { name: 'Labrika', logo: '/icons/tools/labrika-transparent.png' },
+    { name: 'Localo', logo: '/icons/tools/localo.webp' },
+    { name: 'WordPress', logo: '/icons/wordpress.svg' },
+    { name: 'SE Ranking', logo: '/icons/tools/se-ranking-dark.svg' },
+    { name: 'Microsoft Clarity', logo: '/icons/tools/microsoft-clarity.png' },
+  ],
 };
 
 export const projects = [
@@ -219,23 +261,12 @@ export const education = [
   },
 ];
 
-/* Mock SERP in the About panel. The questions are the real process areas
-   from about.process phrased as searches, and each answer is that step's
-   detail text verbatim. Nothing here is a ranking claim — the panel is a
-   stylised illustration of the search features the work targets. */
-export const serpFeatures = [
-  { q: 'What does a technical SEO audit cover?', a: 'crawl, indexation, CWV, schema' },
-  { q: 'How do you research keywords?', a: 'intent, volume, SERP mapping' },
-  { q: 'What is on-page optimisation?', a: 'titles, meta, internal links' },
-  { q: 'How do you plan topical content?', a: 'briefs, topical clusters, E-E-A-T' },
-  { q: 'Which tools track SEO performance?', a: 'GSC, GA4, rank & traffic review' },
-];
-
 export const navLinks = [
   { label: 'home', href: '#home' },
   { label: 'about', href: '#about' },
   { label: 'experience', href: '#experience' },
   { label: 'skills', href: '#skills' },
+  { label: 'tools', href: '#tools' },
   { label: 'projects', href: '#projects' },
   { label: 'contacts', href: '#contact' },
 ];
