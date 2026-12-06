@@ -35,6 +35,7 @@ const ROWS = [
 const ToolRail = ({ title, caption, items, reverse }) => {
   const railRef = useRef(null);
   const pausedRef = useRef(false);
+  const userPausedRef = useRef(false);
   const hoverRef = useRef(false);
   const focusRef = useRef(false);
   const dragRef = useRef(false);
@@ -44,6 +45,7 @@ const ToolRail = ({ title, caption, items, reverse }) => {
   const resumeTimer = useRef(0);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
 
   const pause = useCallback((ms = 0) => {
     pausedRef.current = true;
@@ -52,19 +54,44 @@ const ToolRail = ({ title, caption, items, reverse }) => {
       resumeTimer.current = window.setTimeout(() => {
         resumeTimer.current = 0;
         pausedRef.current =
-          hoverRef.current || focusRef.current || dragRef.current;
+          userPausedRef.current ||
+          hoverRef.current ||
+          focusRef.current ||
+          dragRef.current;
       }, ms);
     }
   }, []);
 
   const resume = useCallback(() => {
-    if (hoverRef.current || focusRef.current || dragRef.current) return;
+    if (
+      userPausedRef.current ||
+      hoverRef.current ||
+      focusRef.current ||
+      dragRef.current
+    ) {
+      return;
+    }
     if (resumeTimer.current) {
       window.clearTimeout(resumeTimer.current);
       resumeTimer.current = 0;
     }
     pausedRef.current = false;
   }, []);
+
+  const toggleUserPause = () => {
+    const next = !userPaused;
+    userPausedRef.current = next;
+    setUserPaused(next);
+    if (next) {
+      pause();
+    } else {
+      if (resumeTimer.current) {
+        window.clearTimeout(resumeTimer.current);
+        resumeTimer.current = 0;
+      }
+      pausedRef.current = hoverRef.current || focusRef.current || dragRef.current;
+    }
+  };
 
   const updateEdges = useCallback(() => {
     const rail = railRef.current;
@@ -143,12 +170,15 @@ const ToolRail = ({ title, caption, items, reverse }) => {
       last = now;
 
       const active =
-        !pausedRef.current && !reducedRef.current && inViewRef.current;
+        !pausedRef.current &&
+        !userPausedRef.current &&
+        !reducedRef.current &&
+        inViewRef.current;
 
       if (active) {
         const max = rail.scrollWidth - rail.clientWidth;
         if (max > 2) {
-          pos += dir * dt * 0.022;
+          pos += dir * dt * 0.048;
           if (pos <= 0) {
             pos = 0;
             dir = 1;
@@ -159,8 +189,6 @@ const ToolRail = ({ title, caption, items, reverse }) => {
           rail.scrollLeft = pos;
         }
       } else {
-        /* Keep the float cursor in sync with any user/programmatic scrolling
-           that happened while the loop was paused. */
         pos = rail.scrollLeft;
       }
 
@@ -215,6 +243,14 @@ const ToolRail = ({ title, caption, items, reverse }) => {
         <div className="tool-controls">
           <button
             type="button"
+            className="tool-pause-btn"
+            onClick={toggleUserPause}
+            aria-label={userPaused ? `Play ${title} auto-scroll` : `Pause ${title} auto-scroll`}
+          >
+            <i className={`fas fa-${userPaused ? 'play' : 'pause'}`} aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
             onClick={() => scrollByCards(-1)}
             disabled={atStart}
             aria-label={`Scroll ${title} left`}
@@ -232,36 +268,38 @@ const ToolRail = ({ title, caption, items, reverse }) => {
         </div>
       </div>
 
-      <div
-        className="tool-rail"
-        ref={railRef}
-        tabIndex={0}
-        role="group"
-        aria-label={`${title} logos`}
-        onMouseEnter={() => {
-          hoverRef.current = true;
-          pause();
-        }}
-        onMouseLeave={() => {
-          hoverRef.current = false;
-          resume();
-        }}
-        onFocus={() => {
-          focusRef.current = true;
-          pause();
-        }}
-        onBlur={() => {
-          focusRef.current = false;
-          resume();
-        }}
-        onPointerDown={handleMouseDown}
-        onWheel={() => pause(900)}
-        onTouchStart={() => pause()}
-        onTouchEnd={() => pause(1400)}
-      >
-        {items.map((tool) => (
-          <ToolCard key={tool.name} {...tool} />
-        ))}
+      <div className="tool-rail-focus-ring">
+        <div
+          className="tool-rail"
+          ref={railRef}
+          tabIndex={0}
+          role="group"
+          aria-label={`${title} logos`}
+          onMouseEnter={() => {
+            hoverRef.current = true;
+            pause();
+          }}
+          onMouseLeave={() => {
+            hoverRef.current = false;
+            resume();
+          }}
+          onFocus={() => {
+            focusRef.current = true;
+            pause();
+          }}
+          onBlur={() => {
+            focusRef.current = false;
+            resume();
+          }}
+          onPointerDown={handleMouseDown}
+          onWheel={() => pause(900)}
+          onTouchStart={() => pause()}
+          onTouchEnd={() => pause(1400)}
+        >
+          {items.map((tool) => (
+            <ToolCard key={tool.name} {...tool} />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -278,7 +316,7 @@ const Tools = () => (
 
     <div className="tools-grid">
       {ROWS.map((row, i) => (
-        <RevealDiv key={row.key} delay={i * 120}>
+        <RevealDiv key={row.key} delay={i * 110}>
           <ToolRail {...row} />
         </RevealDiv>
       ))}

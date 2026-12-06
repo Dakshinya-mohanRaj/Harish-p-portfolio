@@ -7,14 +7,11 @@ import './ExperienceEducation.css';
    never missing for screen readers or for anything that reads the DOM before
    the animation finishes. Honours prefers-reduced-motion by rendering the
    title immediately. */
-function TypeRole({ text, start = false, delay = 0, speed = 45 }) {
+function TypeRole({ text, start = false, delay = 0, speed = 42 }) {
   const [typed, setTyped] = useState('');
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    /* Checked before the `start` gate on purpose: someone who has asked for
-       reduced motion should get the finished title straight away, without
-       waiting on a scroll trigger. */
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTyped(text);
       setDone(true);
@@ -55,10 +52,6 @@ function TypeRole({ text, start = false, delay = 0, speed = 45 }) {
 }
 
 const Experience = () => {
-  /* The rail draw, the card stagger and the typewriter all need to know the
-     moment the list scrolls in. RevealDiv adds a `visible` class but keeps no
-     React state, so the observer is tracked here instead — one flag drives
-     all three animations. */
   const [listIn, setListIn] = useState(false);
   const listRef = useRef(null);
 
@@ -85,18 +78,13 @@ const Experience = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.12 }
     );
     observer.observe(el);
 
-    /* Safety net. The cards start at opacity 0, so if the observer never
-       reports they would stay invisible permanently. Some environments
-       (embedded webviews, headless) do not deliver these callbacks at all.
-       After a grace period, reveal anything already at or above the fold;
-       anything further down is still left to the observer. */
     const bail = setTimeout(() => {
       if (el.getBoundingClientRect().top < window.innerHeight) reveal();
-    }, 1200);
+    }, 900);
 
     return () => {
       clearTimeout(bail);
@@ -114,8 +102,6 @@ const Experience = () => {
       <div ref={listRef} className={`exp-list ${listIn ? 'visible' : ''}`}>
         <span className="exp-rail" aria-hidden="true"></span>
         {experience.map((job, i) => (
-          /* --dir alternates so entry 1 slides in from the right and entry 2
-             from the left; --i drives the stagger delay in the CSS. */
           <div
             key={job.org}
             className="exp-item"
@@ -134,7 +120,7 @@ const Experience = () => {
 
               <div className="exp-body">
                 <div className="exp-top">
-                  <TypeRole text={job.role} start={listIn} delay={520 + i * 1500} />
+                  <TypeRole text={job.role} start={listIn} delay={260 + i * 320} />
                   <span className="exp-period mono">
                     {job.period}
                     {job.duration ? <span className="gray"> &middot; {job.duration}</span> : null}

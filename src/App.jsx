@@ -1,17 +1,20 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
 import './App.css';
 import heroImg from './assets/hero.jpeg';
 import RevealDiv from './components/Reveal';
+import Magnetic from './components/Magnetic';
 import Experience from './components/Experience';
 import Education from './components/Education';
 import Tools from './components/Tools';
 import useScrollSpy from './hooks/useScrollSpy';
-import useScrollProgress from './hooks/useScrollProgress';
-
-/* Module-level so the identity is stable across renders; the scroll-spy
-   effect keys off it and would otherwise re-subscribe on every render. */
-const SPY_IDS = navLinks.map((item) => item.href.replace('#', ''));
-import { motion, useReducedMotion } from 'framer-motion';
 import {
   about,
   contact,
@@ -25,103 +28,312 @@ import {
   skills,
 } from './data';
 
+const NAV_OFFSET = 72;
+
+/* Module-level so the identity is stable across renders; the scroll-spy
+   effect keys off it and would otherwise re-subscribe on every render. */
+const SPY_IDS = navLinks.map((item) => item.href.replace('#', ''));
+
+function scrollToSection(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const top = Math.max(
+    0,
+    target.getBoundingClientRect().top + window.scrollY - NAV_OFFSET
+  );
+  window.scrollTo({
+    top,
+    behavior: reduce ? 'auto' : 'smooth',
+  });
+}
+
+const ScrollProgressBar = () => {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      className="scroll-progress"
+      style={{ scaleX }}
+      aria-hidden="true"
+    />
+  );
+};
+
 const App = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
 
-  const activeSection = useScrollSpy(SPY_IDS);
-  const progress = useScrollProgress();
+  const activeSection = useScrollSpy(SPY_IDS, NAV_OFFSET);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <div className={`app ${menuOpen ? 'menu-open' : ''}`}>
-      <div
-        className="scroll-progress"
-        style={{ transform: `scaleX(${progress})` }}
-        role="presentation"
-      />
-      <Navbar
-        menuOpen={menuOpen}
-        setMenuOpen={setMenuOpen}
-        scrolled={scrolled}
-        active={activeSection}
-      />
-      <SocialLinks />
-      <main className="container">
-        <div className="home-screen">
-          <Hero />
-          <Quote />
-        </div>
-        <About />
-        <Experience />
-        <Skills />
-        <Tools />
-        <Projects onSelect={setActiveProject} />
-        <Education />
-        <Contact />
-      </main>
-      <Footer />
-      {activeProject && (
-        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
-      )}
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className={`app ${menuOpen ? 'menu-open' : ''}`}>
+        <ScrollProgressBar />
+        <Navbar
+          menuOpen={menuOpen}
+          setMenuOpen={setMenuOpen}
+          scrolled={scrolled}
+          active={activeSection}
+        />
+        <SocialLinks />
+        <main className="container">
+          <div className="home-screen">
+            <Hero />
+            <Quote />
+          </div>
+          <About />
+          <Experience />
+          <Skills />
+          <Tools />
+          <Projects onSelect={setActiveProject} />
+          <Education />
+          <Contact />
+        </main>
+        <Footer />
+        <AnimatePresence>
+          {activeProject && (
+            <ProjectModal
+              key={activeProject.slug}
+              project={activeProject}
+              onClose={() => setActiveProject(null)}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 };
 
-const Navbar = ({ menuOpen, setMenuOpen, scrolled, active }) => (
-  <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
-    <div className="container nav-container">
-      <a href="#home" className="logo mono">
-        <span className="purple">{"</>"}</span> {profile.firstName}
-      </a>
-      <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
-        <span className={`bar ${menuOpen ? 'open' : ''}`}></span>
-        <span className={`bar ${menuOpen ? 'open' : ''}`}></span>
-        <span className={`bar ${menuOpen ? 'open' : ''}`}></span>
+const Navbar = ({ menuOpen, setMenuOpen, scrolled, active }) => {
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 900) setMenuOpen(false);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [menuOpen, setMenuOpen]);
+
+  const handleNavClick = useCallback(
+    (e, href) => {
+      e.preventDefault();
+      const id = href.replace('#', '');
+      setMenuOpen(false);
+      scrollToSection(id);
+    },
+    [setMenuOpen]
+  );
+
+  return (
+    <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+      <div className="container nav-container">
+        <Magnetic strength={0.22} maxOffset={6}>
+          <a
+            href="#home"
+            className="logo mono"
+            onClick={(e) => handleNavClick(e, '#home')}
+          >
+            <span className="purple">{'</>'}</span> {profile.firstName}
+          </a>
+        </Magnetic>
+
+        {/* Desktop navigation with fluid gliding active pill */}
+        <nav className="nav-desktop" aria-label="Primary navigation">
+          <ul className="nav-links mono">
+            {navLinks.map((item) => {
+              const id = item.href.replace('#', '');
+              const isActive = active === id;
+              return (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className={isActive ? 'active' : ''}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={(e) => handleNavClick(e, item.href)}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        className="nav-active-pill"
+                        transition={
+                          reduce
+                            ? { duration: 0.1 }
+                            : { type: 'spring', stiffness: 380, damping: 30 }
+                        }
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="nav-link-inner">
+                      <span className="purple">#</span>
+                      {item.label}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Mobile menu trigger */}
+        <button
+          type="button"
+          className="hamburger"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav-drawer"
+        >
+          <span className={`bar ${menuOpen ? 'open' : ''}`}></span>
+          <span className={`bar ${menuOpen ? 'open' : ''}`}></span>
+          <span className={`bar ${menuOpen ? 'open' : ''}`}></span>
+        </button>
       </div>
-      <nav className={`nav-menu ${menuOpen ? 'active' : ''}`}>
-        <ul className="nav-links mono">
-          {navLinks.map((item) => {
-            const id = item.href.replace('#', '');
-            const isActive = active === id;
-            return (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className={isActive ? 'active' : ''}
-                  aria-current={isActive ? 'true' : undefined}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span className="purple">#</span>{item.label}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </div>
-  </header>
-);
+
+      {/* Animated Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="mobile-drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduce ? 0.1 : 0.25 }}
+            onClick={() => setMenuOpen(false)}
+          >
+            <motion.nav
+              id="mobile-nav-drawer"
+              className="mobile-drawer"
+              aria-label="Mobile navigation"
+              initial={reduce ? { opacity: 0 } : { x: '100%' }}
+              animate={reduce ? { opacity: 1 } : { x: 0 }}
+              exit={reduce ? { opacity: 0 } : { x: '100%' }}
+              transition={
+                reduce
+                  ? { duration: 0.12 }
+                  : { type: 'spring', stiffness: 320, damping: 32 }
+              }
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mobile-drawer-head">
+                <span className="mono gray mobile-drawer-label">
+                  <span className="purple">$</span> navigate
+                </span>
+              </div>
+
+              <ul className="mobile-nav-links mono">
+                {navLinks.map((item, idx) => {
+                  const id = item.href.replace('#', '');
+                  const isActive = active === id;
+                  return (
+                    <motion.li
+                      key={item.href}
+                      initial={reduce ? false : { opacity: 0, x: 24 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        duration: 0.28,
+                        delay: reduce ? 0 : 0.06 + idx * 0.04,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                    >
+                      <a
+                        href={item.href}
+                        className={isActive ? 'active' : ''}
+                        aria-current={isActive ? 'true' : undefined}
+                        onClick={(e) => handleNavClick(e, item.href)}
+                      >
+                        <span className="mobile-nav-index">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span>
+                          <span className="purple">#</span>
+                          {item.label}
+                        </span>
+                        {isActive && (
+                          <span className="mobile-nav-badge">active</span>
+                        )}
+                      </a>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+
+              <div className="mobile-drawer-foot">
+                <span className="mono gray mobile-drawer-socials-label">
+                  connect
+                </span>
+                <div className="mobile-drawer-socials">
+                  {contact.socials.map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target={social.external ? '_blank' : undefined}
+                      rel={social.external ? 'noreferrer' : undefined}
+                      aria-label={social.label}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <i
+                        className={`${social.external ? 'fab' : 'fas'} fa-${social.icon}`}
+                        aria-hidden="true"
+                      ></i>
+                      <span>{social.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </motion.nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+};
 
 const SocialLinks = () => (
   <div className="social-links-fixed">
     <div className="line"></div>
     {contact.socials.map((social) => (
-      <a
-        key={social.label}
-        href={social.href}
-        target={social.external ? "_blank" : undefined}
-        rel={social.external ? "noreferrer" : undefined}
-        aria-label={social.label}
-      >
-        <i className={`${social.external ? "fab" : "fas"} fa-${social.icon}`}></i>
-      </a>
+      <Magnetic key={social.label} strength={0.35} maxOffset={8}>
+        <a
+          href={social.href}
+          target={social.external ? '_blank' : undefined}
+          rel={social.external ? 'noreferrer' : undefined}
+          aria-label={social.label}
+          className="social-fixed-link"
+        >
+          <i
+            className={`${social.external ? 'fab' : 'fas'} fa-${social.icon}`}
+            aria-hidden="true"
+          ></i>
+        </a>
+      </Magnetic>
     ))}
     <div className="line"></div>
   </div>
@@ -132,7 +344,7 @@ const SocialLinks = () => (
    never empty for screen readers or for anything that reads the DOM before
    the animation finishes. Honours prefers-reduced-motion by showing the
    name immediately. Runs once on mount. */
-function TypeName({ first, last, delay = 900, speed = 95 }) {
+function TypeName({ first, last, delay = 650, speed = 90 }) {
   const full = `${first} ${last}`;
   const [typed, setTyped] = useState('');
   const [done, setDone] = useState(false);
@@ -176,59 +388,102 @@ function TypeName({ first, last, delay = 900, speed = 95 }) {
   );
 }
 
-const Hero = () => (
-  <section id="home" className="hero">
-    <div className="hero-glow"></div>
-    <div className="hero-content">
-      <p className="hero-greeting mono purple">{hero.greeting}</p>
-      <h1 className="hero-title">
-        <TypeName first={profile.firstName} last={profile.lastName} /><br />
-        {hero.subheading}
-      </h1>
-      <p className="hero-desc gray">
-        {hero.description}
-      </p>
-      <div className="hero-actions">
-        <a href="#projects" className="btn-primary mono">View Projects</a>
-        <button className="btn-ghost mono" onClick={() => {
-          const el = document.getElementById('about');
-          if (el) {
-            const y = el.getBoundingClientRect().top + window.scrollY - 100;
-            window.scrollTo({ top: y, behavior: 'smooth' });
-          }
-        }}>About Me</button>
-      </div>
-    </div>
-    <div className="hero-visual">
-      <div className="hero-image-ring">
-        <div className="ring r1"></div>
-        <div className="ring r2"></div>
-        <div className="image-wrapper-hero">
-          <img
-            src={heroImg}
-            alt={profile.fullName}
-            draggable="false"
-            onError={(e) => {
-              e.target.src = "/hero.jpeg";
-            }}
-          />
+const Hero = () => {
+  const reduce = useReducedMotion();
+
+  return (
+    <section id="home" className="hero">
+      <div className="hero-glow" aria-hidden="true"></div>
+
+      <motion.div
+        className="hero-content"
+        initial={reduce ? false : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <p className="hero-greeting mono purple">{hero.greeting}</p>
+        <h1 className="hero-title">
+          <TypeName first={profile.firstName} last={profile.lastName} />
+          <br />
+          {hero.subheading}
+        </h1>
+        <p className="hero-desc gray">{hero.description}</p>
+
+        <div className="hero-actions">
+          <Magnetic strength={0.32} maxOffset={10}>
+            <a
+              href="#projects"
+              className="btn-primary mono"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('projects');
+              }}
+            >
+              <span>View Projects</span>
+              <i className="fas fa-arrow-right btn-icon-shift" aria-hidden="true"></i>
+            </a>
+          </Magnetic>
+
+          <Magnetic strength={0.28} maxOffset={8}>
+            <button
+              type="button"
+              className="btn-ghost mono"
+              onClick={() => scrollToSection('about')}
+            >
+              About Me
+            </button>
+          </Magnetic>
         </div>
-      </div>
-      <div className="hero-badge mono">
-        <span className="purple">{'<'}</span>open to work<span className="purple">{'/>'}</span>
-      </div>
-    </div>
-  </section>
-);
+
+        {hero.stat && (
+          <div className="hero-stat-bar">
+            <span className="hero-stat-pill mono">
+              <span className="hero-stat-dot" aria-hidden="true"></span>
+              <strong className="purple-bright">{hero.stat.value}</strong>
+              <span className="gray">{hero.stat.label}</span>
+            </span>
+          </div>
+        )}
+      </motion.div>
+
+      <motion.div
+        className="hero-visual"
+        initial={reduce ? false : { opacity: 0, scale: 0.94, y: 18 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="hero-image-ring">
+          <div className="ring r1"></div>
+          <div className="ring r2"></div>
+          <div className="image-wrapper-hero">
+            <img
+              src={heroImg}
+              alt={profile.fullName}
+              draggable="false"
+              onError={(e) => {
+                e.target.src = '/hero.jpeg';
+              }}
+            />
+          </div>
+        </div>
+        {profile.available && (
+          <div className="hero-badge mono">
+            <span className="hero-badge-pulse" aria-hidden="true"></span>
+            <span className="purple">{'<'}</span>open to work
+            <span className="purple">{'/>'}</span>
+          </div>
+        )}
+      </motion.div>
+    </section>
+  );
+};
 
 const Quote = () => (
-  <div className="quote-section">
+  <RevealDiv className="quote-section" delay={120}>
     <div className="quote-accent"></div>
-    <blockquote className="quote-text">
-      {quote.text}
-    </blockquote>
+    <blockquote className="quote-text">{quote.text}</blockquote>
     <cite className="quote-author mono">— {quote.author}</cite>
-  </div>
+  </RevealDiv>
 );
 
 const PROJECT_ORDER = [
@@ -249,12 +504,31 @@ const projectIcon = (p) => {
   return 'chart-line';
 };
 
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= breakpoint : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint}px)`);
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, [breakpoint]);
+
+  return isMobile;
+}
+
 const Projects = ({ onSelect }) => {
   const reduce = useReducedMotion();
-  const ordered = PROJECT_ORDER.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+  const isMobile = useIsMobile(768);
+  const ordered = PROJECT_ORDER.map((slug) =>
+    projects.find((p) => p.slug === slug)
+  ).filter(Boolean);
   const total = ordered.length;
   const [active, setActive] = useState(0);
-  const [dir, setDir] = useState(0);
+  const [dir, setDir] = useState(1);
   const drag = useRef({ down: false, x: 0, y: 0, moved: false, pid: null });
   const suppressClick = useRef(false);
   const [dragX, setDragX] = useState(0);
@@ -272,8 +546,14 @@ const Projects = ({ onSelect }) => {
   };
 
   const onKeyDown = (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      go(-1);
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      go(1);
+    }
   };
 
   const onPointerDown = (e) => {
@@ -297,14 +577,20 @@ const Projects = ({ onSelect }) => {
     drag.current.down = false;
     drag.current.moved = false;
     setDragX(0);
-    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
     if (moved && Math.abs(dx) > 45) {
       suppressClick.current = true;
-      window.setTimeout(() => { suppressClick.current = false; }, 0);
+      window.setTimeout(() => {
+        suppressClick.current = false;
+      }, 0);
       go(dx < 0 ? 1 : -1);
     } else if (moved) {
       suppressClick.current = true;
-      window.setTimeout(() => { suppressClick.current = false; }, 0);
+      window.setTimeout(() => {
+        suppressClick.current = false;
+      }, 0);
     }
   };
 
@@ -322,14 +608,41 @@ const Projects = ({ onSelect }) => {
       if (slot === 'right') return { x: '62%', scale: 0.9, opacity: 0, zIndex: 1, rotateY: 0, z: 0 };
       return { x: 0, scale: 0.9, opacity: 0, zIndex: 0, rotateY: 0, z: 0 };
     }
-    const dragShift = slot === 'center' ? dragX * 0.18 : slot === 'left' ? dragX * 0.06 : slot === 'right' ? dragX * 0.06 : 0;
-    if (slot === 'center') return { x: dragShift, scale: 1, opacity: 1, zIndex: 5, rotateY: dragX * -0.012, z: 60 };
-    if (slot === 'left') return { x: `calc(-56% + ${dragShift}px)`, scale: 0.84, opacity: 0.58, zIndex: 3, rotateY: 28, z: -120 };
-    if (slot === 'right') return { x: `calc(56% + ${dragShift}px)`, scale: 0.84, opacity: 0.58, zIndex: 3, rotateY: -28, z: -120 };
-    return { x: dir >= 0 ? '95%' : '-95%', scale: 0.7, opacity: 0, zIndex: 0, rotateY: dir >= 0 ? -35 : 35, z: -220 };
+    const dragShift =
+      slot === 'center'
+        ? dragX * 0.18
+        : slot === 'left' || slot === 'right'
+        ? dragX * 0.06
+        : 0;
+    if (slot === 'center') {
+      return { x: dragShift, scale: 1, opacity: 1, zIndex: 5, rotateY: dragX * -0.012, z: 60 };
+    }
+    if (slot === 'left') {
+      return { x: `calc(-56% + ${dragShift}px)`, scale: 0.84, opacity: 0.58, zIndex: 3, rotateY: 28, z: -120 };
+    }
+    if (slot === 'right') {
+      return { x: `calc(56% + ${dragShift}px)`, scale: 0.84, opacity: 0.58, zIndex: 3, rotateY: -28, z: -120 };
+    }
+    return {
+      x: dir >= 0 ? '95%' : '-95%',
+      scale: 0.7,
+      opacity: 0,
+      zIndex: 0,
+      rotateY: dir >= 0 ? -35 : 35,
+      z: -220,
+    };
   };
 
-  const spring = reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 260, damping: 28, mass: 0.9 };
+  const spring = reduce
+    ? { duration: 0.2 }
+    : { type: 'spring', stiffness: 260, damping: 28, mass: 0.9 };
+
+  const activeProject = ordered[active];
+  const activeReport = activeProject ? getReport(activeProject) : null;
+  const activeShots = activeReport
+    ? activeReport.reduce((a, s) => a + s.images.length, 0)
+    : 0;
+  const activeSections = activeReport ? activeReport.length : 0;
 
   return (
     <section id="projects" className="projects">
@@ -341,117 +654,246 @@ const Projects = ({ onSelect }) => {
       </RevealDiv>
 
       <div className="deck" onKeyDown={onKeyDown}>
-        <div className="deck-stage-wrap">
-          <button type="button" className="deck-nav deck-nav-prev" onClick={() => go(-1)} aria-label="Previous project">
-            <i className="fas fa-arrow-left" aria-hidden="true"></i>
-          </button>
-
+        {isMobile ? (
           <div
-            className="deck-stage"
+            className="mobile-deck-viewport"
             role="region"
             aria-roledescription="carousel"
             aria-label="Project showcase"
-            tabIndex={0}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
           >
-            <div className="deck-perspective">
-              {ordered.map((p, i) => {
-                const slot = slotOf(i);
-                const isActive = slot === 'center';
-                const report = getReport(p);
-                const shots = report ? report.reduce((a, s) => a + s.images.length, 0) : 0;
-                const sections = report ? report.length : 0;
-                const anim = cardStyle(slot);
-                return (
-                  <motion.article
-                    key={p.slug}
-                    className={`deck-card ${isActive ? 'is-active' : ''} slot-${slot}`}
-                    animate={{
-                      x: anim.x,
-                      scale: anim.scale,
-                      opacity: anim.opacity,
-                      rotateY: anim.rotateY,
-                      z: anim.z,
-                    }}
-                    transition={spring}
-                    style={{ zIndex: anim.zIndex }}
-                    aria-hidden={!isActive}
-                    onClick={() => {
-                      if (suppressClick.current) return;
-                      if (isActive) onSelect(p);
-                      else goTo(i);
-                    }}
-                  >
-                    <div className="deck-card-glow" aria-hidden="true"></div>
-                    <div className="deck-card-media">
-                      <img src={p.cardImage} alt={`${p.title} preview`} loading="lazy" draggable="false" />
-                      <div className="deck-card-media-scrim" aria-hidden="true"></div>
-                      <div className="deck-card-badge mono">
-                        <i className={`fas fa-${projectIcon(p)}`} aria-hidden="true"></i>
-                        <span>{String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+              <motion.article
+                key={activeProject.slug}
+                custom={dir}
+                className="mobile-project-card"
+                initial={
+                  reduce
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: dir >= 0 ? 36 : -36 }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                exit={
+                  reduce
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: dir >= 0 ? -36 : 36 }
+                }
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                drag={reduce ? false : 'x'}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.18}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -45 || info.velocity.x < -300) go(1);
+                  else if (info.offset.x > 45 || info.velocity.x > 300) go(-1);
+                }}
+              >
+                <div className="mobile-project-media">
+                  <img
+                    src={activeProject.cardImage}
+                    alt={`${activeProject.title} preview`}
+                    loading="lazy"
+                    draggable="false"
+                  />
+                  <div className="deck-card-media-scrim" aria-hidden="true"></div>
+                  <div className="deck-card-badge mono">
+                    <i className={`fas fa-${projectIcon(activeProject)}`} aria-hidden="true"></i>
+                    <span>
+                      {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mobile-project-body">
+                  <p className="deck-card-category mono">
+                    <span className="purple" aria-hidden="true">//</span> {activeProject.meta}
+                  </p>
+                  <h3 className="mobile-project-title">{activeProject.title}</h3>
+                  <p className="mobile-project-desc gray">{activeProject.desc}</p>
+
+                  <div className="mobile-project-metrics">
+                    {activeProject.metrics.map((m) => (
+                      <div key={m.label} className="deck-metric">
+                        <span className="deck-metric-value mono">{m.value}</span>
+                        <span className="deck-metric-label">{m.label}</span>
                       </div>
-                    </div>
-                    <div className="deck-card-body">
-                      <p className="deck-card-category mono">
-                        <span className="purple" aria-hidden="true">//</span> {p.meta}
-                      </p>
-                      <h3 className="deck-card-title">{p.title}</h3>
-                      <div className="deck-card-metrics">
-                        {p.metrics.map((m) => (
-                          <div key={m.label} className="deck-metric">
-                            <span className="deck-metric-value mono">{m.value}</span>
-                            <span className="deck-metric-label">{m.label}</span>
-                          </div>
-                        ))}
+                    ))}
+                  </div>
+
+                  <div className="mobile-project-foot">
+                    <span className="deck-report-meta mono gray">
+                      <i className="fas fa-file-lines" aria-hidden="true"></i>
+                      {activeReport
+                        ? `${activeSections} sections · ${activeShots} shots`
+                        : 'Report coming soon'}
+                    </span>
+                    <button
+                      type="button"
+                      className="deck-view-btn mobile-view-btn mono"
+                      onClick={() => onSelect(activeProject)}
+                      aria-label={`View SEO report for ${activeProject.title}`}
+                    >
+                      View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              </motion.article>
+            </AnimatePresence>
+          </div>
+        ) : (
+          <div className="deck-stage-wrap">
+            <Magnetic strength={0.35} maxOffset={8} className="deck-nav-magnet deck-nav-prev-wrap">
+              <button
+                type="button"
+                className="deck-nav deck-nav-prev"
+                onClick={() => go(-1)}
+                aria-label="Previous project"
+              >
+                <i className="fas fa-arrow-left" aria-hidden="true"></i>
+              </button>
+            </Magnetic>
+
+            <div
+              className="deck-stage"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Project showcase"
+              tabIndex={0}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+            >
+              <div className="deck-perspective">
+                {ordered.map((p, i) => {
+                  const slot = slotOf(i);
+                  const isActive = slot === 'center';
+                  const report = getReport(p);
+                  const shots = report ? report.reduce((a, s) => a + s.images.length, 0) : 0;
+                  const sections = report ? report.length : 0;
+                  const anim = cardStyle(slot);
+                  return (
+                    <motion.article
+                      key={p.slug}
+                      className={`deck-card ${isActive ? 'is-active' : ''} slot-${slot}`}
+                      animate={{
+                        x: anim.x,
+                        scale: anim.scale,
+                        opacity: anim.opacity,
+                        rotateY: anim.rotateY,
+                        z: anim.z,
+                      }}
+                      transition={spring}
+                      style={{ zIndex: anim.zIndex }}
+                      aria-hidden={!isActive}
+                      onClick={() => {
+                        if (suppressClick.current) return;
+                        if (isActive) onSelect(p);
+                        else goTo(i);
+                      }}
+                    >
+                      <div className="deck-card-glow" aria-hidden="true"></div>
+                      <div className="deck-card-media">
+                        <img src={p.cardImage} alt={`${p.title} preview`} loading="lazy" draggable="false" />
+                        <div className="deck-card-media-scrim" aria-hidden="true"></div>
+                        <div className="deck-card-badge mono">
+                          <i className={`fas fa-${projectIcon(p)}`} aria-hidden="true"></i>
+                          <span>
+                            {String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                          </span>
+                        </div>
                       </div>
-                      <div className="deck-card-foot">
-                        <span className="deck-report-meta mono gray">
-                          <i className="fas fa-file-lines" aria-hidden="true"></i>
-                          {report ? `${sections} sections · ${shots} shots` : 'Report coming soon'}
-                        </span>
-                        <button
-                          type="button"
-                          className="deck-view-btn mono"
-                          onClick={(e) => { e.stopPropagation(); onSelect(p); }}
-                          aria-label={`View SEO report for ${p.title}`}
-                          tabIndex={isActive ? 0 : -1}
-                        >
-                          View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
-                        </button>
+                      <div className="deck-card-body">
+                        <p className="deck-card-category mono">
+                          <span className="purple" aria-hidden="true">//</span> {p.meta}
+                        </p>
+                        <h3 className="deck-card-title">{p.title}</h3>
+                        <div className="deck-card-metrics">
+                          {p.metrics.map((m) => (
+                            <div key={m.label} className="deck-metric">
+                              <span className="deck-metric-value mono">{m.value}</span>
+                              <span className="deck-metric-label">{m.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="deck-card-foot">
+                          <span className="deck-report-meta mono gray">
+                            <i className="fas fa-file-lines" aria-hidden="true"></i>
+                            {report ? `${sections} sections · ${shots} shots` : 'Report coming soon'}
+                          </span>
+                          <Magnetic strength={0.25} maxOffset={6}>
+                            <button
+                              type="button"
+                              className="deck-view-btn mono"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSelect(p);
+                              }}
+                              aria-label={`View SEO report for ${p.title}`}
+                              tabIndex={isActive ? 0 : -1}
+                            >
+                              View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                          </Magnetic>
+                        </div>
                       </div>
-                    </div>
-                  </motion.article>
-                );
-              })}
+                    </motion.article>
+                  );
+                })}
+              </div>
             </div>
+
+            <Magnetic strength={0.35} maxOffset={8} className="deck-nav-magnet deck-nav-next-wrap">
+              <button
+                type="button"
+                className="deck-nav deck-nav-next"
+                onClick={() => go(1)}
+                aria-label="Next project"
+              >
+                <i className="fas fa-arrow-right" aria-hidden="true"></i>
+              </button>
+            </Magnetic>
+          </div>
+        )}
+
+        {/* Controls row: on mobile, prev/next buttons pair cleanly around the dots */}
+        <div className="deck-controls-bar">
+          <button
+            type="button"
+            className="deck-nav-mobile"
+            onClick={() => go(-1)}
+            aria-label="Previous project"
+          >
+            <i className="fas fa-arrow-left" aria-hidden="true"></i>
+          </button>
+
+          <div className="deck-dots" role="tablist" aria-label="Project navigation">
+            {ordered.map((p, i) => (
+              <button
+                key={p.slug}
+                type="button"
+                role="tab"
+                className={`deck-dot ${i === active ? 'is-active' : ''}`}
+                aria-label={`Go to ${p.title}`}
+                aria-selected={i === active}
+                aria-current={i === active ? 'true' : undefined}
+                onClick={() => goTo(i)}
+              >
+                <span className="deck-dot-bar"></span>
+              </button>
+            ))}
           </div>
 
-          <button type="button" className="deck-nav deck-nav-next" onClick={() => go(1)} aria-label="Next project">
+          <button
+            type="button"
+            className="deck-nav-mobile"
+            onClick={() => go(1)}
+            aria-label="Next project"
+          >
             <i className="fas fa-arrow-right" aria-hidden="true"></i>
           </button>
         </div>
 
-        <div className="deck-dots" role="tablist" aria-label="Project navigation">
-          {ordered.map((p, i) => (
-            <button
-              key={p.slug}
-              type="button"
-              role="tab"
-              className={`deck-dot ${i === active ? 'is-active' : ''}`}
-              aria-label={`Go to ${p.title}`}
-              aria-selected={i === active}
-              aria-current={i === active ? 'true' : undefined}
-              onClick={() => goTo(i)}
-            >
-              <span className="deck-dot-bar"></span>
-            </button>
-          ))}
-        </div>
         <p className="deck-hint mono gray" aria-hidden="true">
-          <i className="fas fa-arrows-left-right"></i> drag or use arrows
+          <i className="fas fa-arrows-left-right"></i> {isMobile ? 'swipe card or tap arrows' : 'drag or use arrows'}
         </p>
       </div>
     </section>
@@ -459,12 +901,17 @@ const Projects = ({ onSelect }) => {
 };
 
 const ProjectModal = ({ project, onClose }) => {
+  const reduce = useReducedMotion();
   const report = getReport(project);
   const shots = report ? report.reduce((a, s) => a + s.images.length, 0) : 0;
   const bodyRef = useRef(null);
+  const closeRef = useRef(null);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
+    const previousFocus = document.activeElement;
+    closeRef.current?.focus({ preventScroll: true });
+
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
@@ -474,6 +921,9 @@ const ProjectModal = ({ project, onClose }) => {
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus({ preventScroll: true });
+      }
     };
   }, [onClose]);
 
@@ -481,7 +931,7 @@ const ProjectModal = ({ project, onClose }) => {
     const body = bodyRef.current;
     if (!body) return;
     const target = body.querySelector(`[data-section="${i}"]`);
-    if (target) body.scrollTo({ top: target.offsetTop - 8, behavior: 'smooth' });
+    if (target) body.scrollTo({ top: target.offsetTop - 8, behavior: reduce ? 'auto' : 'smooth' });
     setActive(i);
   };
 
@@ -497,12 +947,27 @@ const ProjectModal = ({ project, onClose }) => {
   };
 
   return (
-    <div className="project-modal-backdrop" onClick={onClose}>
-      <div
+    <motion.div
+      className="project-modal-backdrop"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduce ? 0.1 : 0.22 }}
+      onClick={onClose}
+    >
+      <motion.div
         className="project-modal"
         role="dialog"
         aria-modal="true"
         aria-label={`${project.title} case study`}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.98 }}
+        transition={
+          reduce
+            ? { duration: 0.12 }
+            : { type: 'spring', stiffness: 320, damping: 30 }
+        }
         onClick={(e) => e.stopPropagation()}
       >
         <div className="project-modal-head">
@@ -510,14 +975,17 @@ const ProjectModal = ({ project, onClose }) => {
             <h3 className="project-modal-title">{project.title}</h3>
             <p className="project-modal-meta mono gray">{project.meta}</p>
           </div>
-          <button
-            type="button"
-            className="project-modal-close mono"
-            onClick={onClose}
-            aria-label="Close details"
-          >
-            esc <i className="fas fa-xmark"></i>
-          </button>
+          <Magnetic strength={0.25} maxOffset={5}>
+            <button
+              ref={closeRef}
+              type="button"
+              className="project-modal-close mono"
+              onClick={onClose}
+              aria-label="Close details"
+            >
+              esc <i className="fas fa-xmark"></i>
+            </button>
+          </Magnetic>
         </div>
 
         <div className="project-modal-body" ref={bodyRef} onScroll={onBodyScroll}>
@@ -544,7 +1012,7 @@ const ProjectModal = ({ project, onClose }) => {
               <div className="project-metrics">
                 {project.metrics.map((m, i) => (
                   <div key={i} className="project-metric">
-                    <span className="project-metric-value mono purple">{m.value}</span>
+                    <span className="project-metric-value mono purple-bright">{m.value}</span>
                     <span className="project-metric-label mono gray">{m.label}</span>
                   </div>
                 ))}
@@ -583,42 +1051,122 @@ const ProjectModal = ({ project, onClose }) => {
             </p>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 
-const Skills = () => (
-  <section id="skills" className="skills">
-    <RevealDiv>
-      <div className="section-header">
-        <h2 className="mono"><span className="purple">#</span>Skills</h2>
-        <div className="line"></div>
-      </div>
-    </RevealDiv>
+const Skills = () => {
+  const isMobile = useIsMobile(768);
+  const reduce = useReducedMotion();
+  const [activeTab, setActiveTab] = useState(0);
+  const activeGroup = skills.groups[activeTab] || skills.groups[0];
 
-    <div className="skill-cards">
-      {skills.groups.map((group, i) => (
-        <RevealDiv key={group.title} className="skill-card" delay={i * 90}>
-          <div className="skill-card-head">
-            <span className="skill-card-icon" aria-hidden="true">
-              <i className={`fas fa-${group.icon}`}></i>
-            </span>
-            <div>
-              <h3 className="mono">{group.title}</h3>
-              <p className="gray">{group.blurb}</p>
-            </div>
+  return (
+    <section id="skills" className="skills">
+      <RevealDiv>
+        <div className="section-header">
+          <h2 className="mono"><span className="purple">#</span>Skills</h2>
+          <div className="line"></div>
+        </div>
+      </RevealDiv>
+
+      {isMobile ? (
+        <div className="skills-mobile">
+          <div className="skills-tabs" role="tablist" aria-label="Skill categories">
+            {skills.groups.map((group, i) => {
+              const isSelected = i === activeTab;
+              return (
+                <button
+                  key={group.title}
+                  type="button"
+                  role="tab"
+                  id={`skill-tab-${i}`}
+                  aria-selected={isSelected}
+                  aria-controls="skill-tabpanel"
+                  className={`skill-tab ${isSelected ? 'is-active' : ''}`}
+                  onClick={() => setActiveTab(i)}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="skill-tab-active"
+                      className="skill-tab-bg"
+                      transition={
+                        reduce
+                          ? { duration: 0.1 }
+                          : { type: 'spring', stiffness: 360, damping: 30 }
+                      }
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="skill-tab-inner">
+                    <span className="skill-tab-top">
+                      <span className="skill-tab-icon" aria-hidden="true">
+                        <i className={`fas fa-${group.icon}`}></i>
+                      </span>
+                      <span className="skill-tab-count mono">{group.items.length}</span>
+                    </span>
+                    <span className="skill-tab-title">{group.title}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <ul className="skill-list">
-            {group.items.map((item) => (
-              <li key={item} className="skill-pill">{item}</li>
-            ))}
-          </ul>
-        </RevealDiv>
-      ))}
-    </div>
-  </section>
-);
+
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeGroup.title}
+              id="skill-tabpanel"
+              role="tabpanel"
+              aria-labelledby={`skill-tab-${activeTab}`}
+              className="skill-card skill-card-mobile"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="skill-card-head">
+                <span className="skill-card-icon" aria-hidden="true">
+                  <i className={`fas fa-${activeGroup.icon}`}></i>
+                </span>
+                <div>
+                  <h3 className="mono">{activeGroup.title}</h3>
+                  <p className="gray">{activeGroup.blurb}</p>
+                </div>
+              </div>
+              <ul className="skill-list">
+                {activeGroup.items.map((item) => (
+                  <li key={item} className="skill-pill">{item}</li>
+                ))}
+              </ul>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      ) : (
+        <div className="skill-cards">
+          {skills.groups.map((group, i) => (
+            <RevealDiv key={group.title} className="skill-card" delay={i * 80}>
+              <div className="skill-card-head">
+                <span className="skill-card-icon" aria-hidden="true">
+                  <i className={`fas fa-${group.icon}`}></i>
+                </span>
+                <div>
+                  <h3 className="mono">{group.title}</h3>
+                  <p className="gray">{group.blurb}</p>
+                </div>
+              </div>
+              <ul className="skill-list">
+                {group.items.map((item) => (
+                  <li key={item} className="skill-pill">{item}</li>
+                ))}
+              </ul>
+            </RevealDiv>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
 
 /* Purple accent on the phrases that carry the About narrative. Longest
    phrases are tried first so overlapping phrases like "sustainable organic
@@ -680,8 +1228,6 @@ const About = () => {
 
   return (
     <section id="about" className="about about-id">
-      {/* Atmosphere: grid, two soft blobs, drifting motes. Decorative only and
-          non-interactive, so it can never sit between the pointer and content. */}
       <div className="about-atmos" aria-hidden="true">
         <span className="about-blob about-blob-1"></span>
         <span className="about-blob about-blob-2"></span>
@@ -713,7 +1259,7 @@ const About = () => {
         <RevealDiv className="about-aside">
           <p className="about-kicker mono">{about.kicker}</p>
           <h3 className="about-intro">
-            {introLead}
+            {introLead}{' '}
             <span className="about-intro-tail">{introTail}</span>
           </h3>
           <span className="about-rule" aria-hidden="true"></span>
@@ -729,7 +1275,7 @@ const About = () => {
             <RevealDiv
               key={i}
               className={`about-para${i === 0 ? ' is-lead' : ''}`}
-              delay={120 + i * 80}
+              delay={90 + i * 70}
             >
               <p className={i === 0 ? undefined : 'gray'}>
                 <NeonText text={text} />
@@ -751,30 +1297,39 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) return;
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedMessage = form.message.trim();
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) return;
+
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${trimmedName}`);
+    const body = encodeURIComponent(
+      `Name: ${trimmedName}\nEmail: ${trimmedEmail}\n\n${trimmedMessage}`
+    );
+
     setSent(true);
     setTimeout(() => setSent(false), 3000);
     setForm({ name: '', email: '', message: '' });
-    window.open(`mailto:${contact.email}?subject=Hello from ${form.name}&body=${form.message}`, '_blank');
+    window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
   };
 
   const copyEmail = () => {
-    navigator.clipboard.writeText(contact.email);
+    navigator.clipboard?.writeText(contact.email);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
     <section id="contact" className="contact">
-      <div className="contact-bg-orb" />
+      <div className="contact-bg-orb" aria-hidden="true" />
       <div className="contact-inner">
         <RevealDiv>
-          <div className="section-header" style={{ justifyContent: 'center' }}>
+          <div className="section-header section-header-centered">
             <h2 className="mono"><span className="purple">#</span>Contacts</h2>
           </div>
         </RevealDiv>
         <div className="contact-card">
-          <RevealDiv className="contact-form-side" delay={80}>
+          <RevealDiv className="contact-form-side" delay={70}>
             <h3 className="mono form-heading">
               <span className="purple">$</span> send_message
             </h3>
@@ -791,13 +1346,23 @@ const Contact = () => {
                 <textarea id="cf-msg" name="message" value={form.message} onChange={handleChange} placeholder=" " rows="4" required />
                 <label htmlFor="cf-msg">Message</label>
               </div>
-              <button type="submit" className={`btn-primary mono send-btn ${sent ? 'sent' : ''}`}>
-                {sent ? <><i className="fas fa-check"></i> Sent!</> : <>Send <i className="fas fa-arrow-right"></i></>}
-              </button>
+              <Magnetic strength={0.26} maxOffset={8} className="send-btn-magnet">
+                <button type="submit" className={`btn-primary mono send-btn ${sent ? 'sent' : ''}`}>
+                  {sent ? (
+                    <>
+                      <i className="fas fa-check" aria-hidden="true"></i> Sent!
+                    </>
+                  ) : (
+                    <>
+                      Send <i className="fas fa-arrow-right btn-icon-shift" aria-hidden="true"></i>
+                    </>
+                  )}
+                </button>
+              </Magnetic>
             </form>
           </RevealDiv>
-          <div className="contact-divider" />
-          <RevealDiv className="contact-info-side" delay={180}>
+          <div className="contact-divider" aria-hidden="true" />
+          <RevealDiv className="contact-info-side" delay={140}>
             <h3 className="mono form-heading">
               <span className="purple">$</span> contact_info
             </h3>
@@ -806,22 +1371,55 @@ const Contact = () => {
                 <a
                   key={social.label}
                   href={social.href}
-                  className="c-card"
-                  target={social.external ? "_blank" : undefined}
-                  rel={social.external ? "noreferrer" : undefined}
-                  onClick={social.copyable ? (e) => { e.preventDefault(); copyEmail(); } : undefined}
+                  className={`c-card ${social.copyable && copied ? 'is-copied' : ''}`}
+                  target={social.external ? '_blank' : undefined}
+                  rel={social.external ? 'noreferrer' : undefined}
+                  aria-label={
+                    social.copyable
+                      ? copied
+                        ? 'Email copied to clipboard'
+                        : `Copy ${social.label}: ${social.value}`
+                      : `${social.label}: ${social.value}`
+                  }
+                  title={social.copyable ? (copied ? 'Copied!' : `Copy ${social.value}`) : social.label}
+                  onClick={
+                    social.copyable
+                      ? (e) => {
+                          e.preventDefault();
+                          copyEmail();
+                        }
+                      : undefined
+                  }
                 >
-                  <div className="c-card-icon"><i className={`${social.external ? "fab" : "fas"} fa-${social.icon}`}></i></div>
+                  <div className="c-card-icon">
+                    <i
+                      className={
+                        social.copyable && copied
+                          ? 'fas fa-check'
+                          : `${social.external ? 'fab' : 'fas'} fa-${social.icon}`
+                      }
+                      aria-hidden="true"
+                    ></i>
+                  </div>
                   <div className="c-card-text">
                     <span className="c-card-label mono">{social.label}</span>
                     <span className="c-card-value">{social.value}</span>
                   </div>
                   <span className="c-card-action mono">
-                    {social.copyable ? (copied ? 'copied!' : 'copy') : <i className="fas fa-external-link-alt"></i>}
+                    {social.copyable ? (
+                      copied ? 'copied!' : 'copy'
+                    ) : (
+                      <i className="fas fa-external-link-alt" aria-hidden="true"></i>
+                    )}
                   </span>
                 </a>
               ))}
             </div>
+            {copied && (
+              <p className="contact-copied-note mono" role="status">
+                <i className="fas fa-check" aria-hidden="true"></i> Email copied
+              </p>
+            )}
           </RevealDiv>
         </div>
       </div>
@@ -833,9 +1431,11 @@ const Footer = () => (
   <footer className="footer">
     <div className="container footer-inner">
       <div className="footer-brand mono">
-        <span className="purple">{"</>"}</span> {profile.firstName}
+        <span className="purple">{'</>'}</span> {profile.firstName}
       </div>
-      <p className="footer-copy gray">{footer.credit} &copy; {footer.year}</p>
+      <p className="footer-copy gray">
+        {footer.credit} &copy; {footer.year}
+      </p>
     </div>
   </footer>
 );
