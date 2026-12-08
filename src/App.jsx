@@ -494,10 +494,12 @@ const PROJECT_ORDER = [
   'nagman-instruments',
   'gandhimathi-constructions',
   'sai-marriage-catering',
+  'seo-automation',
 ];
 
 const projectIcon = (p) => {
   const m = `${p.meta} ${p.title}`.toLowerCase();
+  if (m.includes('automation')) return 'robot';
   if (m.includes('hospital') || m.includes('health')) return 'hospital';
   if (m.includes('solar') || m.includes('renew')) return 'solar-panel';
   if (m.includes('instrument') || m.includes('calibration')) return 'gauge-high';
@@ -645,6 +647,7 @@ const Projects = ({ onSelect }) => {
     ? activeReport.reduce((a, s) => a + s.images.length, 0)
     : 0;
   const activeSections = activeReport ? activeReport.length : 0;
+  const activeHasLive = Boolean(activeProject?.liveUrl);
 
   return (
     <section id="projects" className="projects">
@@ -721,20 +724,42 @@ const Projects = ({ onSelect }) => {
                   </div>
 
                   <div className="mobile-project-foot">
-                    <span className="deck-report-meta mono gray">
-                      <i className="fas fa-file-lines" aria-hidden="true"></i>
-                      {activeReport
-                        ? `${activeSections} sections · ${activeShots} shots`
-                        : 'Report coming soon'}
-                    </span>
-                    <button
-                      type="button"
-                      className="deck-view-btn mobile-view-btn mono"
-                      onClick={() => onSelect(activeProject)}
-                      aria-label={`View SEO report for ${activeProject.title}`}
-                    >
-                      View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
-                    </button>
+                    {activeReport ? (
+                      <span className="deck-report-meta mono gray">
+                        <i className="fas fa-file-lines" aria-hidden="true"></i>
+                        {`${activeSections} sections · ${activeShots} shots`}
+                      </span>
+                    ) : activeHasLive ? (
+                      <span className="deck-report-meta mono gray">
+                        <i className="fas fa-globe" aria-hidden="true"></i>
+                        Live project
+                      </span>
+                    ) : (
+                      <span className="deck-report-meta mono gray">
+                        <i className="fas fa-file-lines" aria-hidden="true"></i>
+                        Report coming soon
+                      </span>
+                    )}
+                    {activeHasLive ? (
+                      <a
+                        className="deck-view-btn mobile-view-btn mono"
+                        href={activeProject.liveUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        aria-label={`Open live site for ${activeProject.title}`}
+                      >
+                        Live Site <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        className="deck-view-btn mobile-view-btn mono"
+                        onClick={() => onSelect(activeProject)}
+                        aria-label={`View SEO report for ${activeProject.title}`}
+                      >
+                        View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                      </button>
+                    )}
                   </div>
                 </div>
               </motion.article>
@@ -771,6 +796,7 @@ const Projects = ({ onSelect }) => {
                   const report = getReport(p);
                   const shots = report ? report.reduce((a, s) => a + s.images.length, 0) : 0;
                   const sections = report ? report.length : 0;
+                  const hasLive = Boolean(p.liveUrl);
                   const anim = cardStyle(slot);
                   return (
                     <motion.article
@@ -788,7 +814,8 @@ const Projects = ({ onSelect }) => {
                       aria-hidden={!isActive}
                       onClick={() => {
                         if (suppressClick.current) return;
-                        if (isActive) onSelect(p);
+                        if (hasLive && isActive) window.open(p.liveUrl, '_blank', 'noopener,noreferrer');
+                        else if (isActive) onSelect(p);
                         else goTo(i);
                       }}
                     >
@@ -817,24 +844,52 @@ const Projects = ({ onSelect }) => {
                           ))}
                         </div>
                         <div className="deck-card-foot">
-                          <span className="deck-report-meta mono gray">
-                            <i className="fas fa-file-lines" aria-hidden="true"></i>
-                            {report ? `${sections} sections · ${shots} shots` : 'Report coming soon'}
-                          </span>
-                          <Magnetic strength={0.25} maxOffset={6}>
-                            <button
-                              type="button"
-                              className="deck-view-btn mono"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onSelect(p);
-                              }}
-                              aria-label={`View SEO report for ${p.title}`}
-                              tabIndex={isActive ? 0 : -1}
-                            >
-                              View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
-                            </button>
-                          </Magnetic>
+                          {report ? (
+                            <span className="deck-report-meta mono gray">
+                              <i className="fas fa-file-lines" aria-hidden="true"></i>
+                              {`${sections} sections · ${shots} shots`}
+                            </span>
+                          ) : hasLive ? (
+                            <span className="deck-report-meta mono gray">
+                              <i className="fas fa-globe" aria-hidden="true"></i>
+                              Live project
+                            </span>
+                          ) : (
+                            <span className="deck-report-meta mono gray">
+                              <i className="fas fa-file-lines" aria-hidden="true"></i>
+                              Report coming soon
+                            </span>
+                          )}
+                          {hasLive ? (
+                            <Magnetic strength={0.25} maxOffset={6}>
+                              <a
+                                className="deck-view-btn mono"
+                                href={p.liveUrl}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                onClick={(e) => e.stopPropagation()}
+                                aria-label={`Open live site for ${p.title}`}
+                                tabIndex={isActive ? 0 : -1}
+                              >
+                                Live Site <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                              </a>
+                            </Magnetic>
+                          ) : (
+                            <Magnetic strength={0.25} maxOffset={6}>
+                              <button
+                                type="button"
+                                className="deck-view-btn mono"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onSelect(p);
+                                }}
+                                aria-label={`View SEO report for ${p.title}`}
+                                tabIndex={isActive ? 0 : -1}
+                              >
+                                View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                              </button>
+                            </Magnetic>
+                          )}
                         </div>
                       </div>
                     </motion.article>
@@ -977,17 +1032,34 @@ const ProjectModal = ({ project, onClose }) => {
             <h3 className="project-modal-title">{project.title}</h3>
             <p className="project-modal-meta mono gray">{project.meta}</p>
           </div>
-          <Magnetic strength={0.25} maxOffset={5}>
-            <button
-              ref={closeRef}
-              type="button"
-              className="project-modal-close mono"
-              onClick={onClose}
-              aria-label="Close details"
-            >
-              esc <i className="fas fa-xmark"></i>
-            </button>
-          </Magnetic>
+          <div className="project-modal-head-actions">
+            {project.liveUrl && (
+              <Magnetic strength={0.25} maxOffset={5}>
+                <a
+                  className="project-modal-close mono"
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`Open live site for ${project.title}`}
+                >
+                  <span>live site</span>
+                  <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                </a>
+              </Magnetic>
+            )}
+            <Magnetic strength={0.25} maxOffset={5}>
+              <button
+                ref={closeRef}
+                type="button"
+                className="project-modal-close mono"
+                onClick={onClose}
+                aria-label="Close"
+              >
+                <span>close</span>
+                <i className="fas fa-xmark" aria-hidden="true"></i>
+              </button>
+            </Magnetic>
+          </div>
         </div>
 
         <div className="project-modal-body" ref={bodyRef} onScroll={onBodyScroll}>

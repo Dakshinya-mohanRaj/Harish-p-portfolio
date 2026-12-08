@@ -221,6 +221,20 @@ export const projects = [
       { label: 'Corporate clients', value: '7' },
     ],
   },
+  {
+    slug: 'seo-automation',
+    cardImage: '/projects/seo-automation.jpg',
+    title: 'SEO Automation Project',
+    meta: 'SEO Automation · Live project',
+    tech: ['SEO Automation', 'Technical SEO', 'Reporting'],
+    desc: 'Project details coming soon. Replace this description with the final SEO automation project summary.',
+    liveUrl: 'https://example.com',
+    metrics: [
+      { label: 'Status', value: 'Live' },
+      { label: 'Type', value: 'Automation' },
+      { label: 'Link', value: 'Live site' },
+    ],
+  },
 ];
 
 /* SEO Automation projects displayed in the dedicated section below Projects.

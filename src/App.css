@@ -1658,6 +1658,7 @@
   border: 1px solid rgba(176, 92, 210, 0.7);
   border-radius: 10px;
   white-space: nowrap;
+  text-decoration: none;
   transition: box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
   box-shadow: 0 0 18px rgba(139, 56, 164, 0.18);
 }
@@ -2333,6 +2334,15 @@
 
 .project-modal-headtext {
   min-width: 0;
+}
+
+.project-modal-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .project-modal-title {
