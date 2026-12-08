@@ -18,7 +18,10 @@ import AutomationProjects from './components/AutomationProjects';
 import useScrollSpy from './hooks/useScrollSpy';
 import {
   about,
+  automationProjects,
   contact,
+  education,
+  experience,
   footer,
   getReport,
   hero,
@@ -26,7 +29,9 @@ import {
   profile,
   projects,
   quote,
+  resume,
   skills,
+  tools,
 } from './data';
 
 const NAV_OFFSET = 72;
@@ -70,6 +75,7 @@ const App = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
+  const [resumeOpen, setResumeOpen] = useState(false);
 
   const activeSection = useScrollSpy(SPY_IDS, NAV_OFFSET);
 
@@ -93,7 +99,7 @@ const App = () => {
         <SocialLinks />
         <main className="container">
           <div className="home-screen">
-            <Hero />
+            <Hero onOpenResume={() => setResumeOpen(true)} />
             <Quote />
           </div>
           <About />
@@ -113,6 +119,9 @@ const App = () => {
               project={activeProject}
               onClose={() => setActiveProject(null)}
             />
+          )}
+          {resumeOpen && (
+            <ResumeModal key="resume-modal" onClose={() => setResumeOpen(false)} />
           )}
         </AnimatePresence>
       </div>
@@ -390,7 +399,7 @@ function TypeName({ first, last, delay = 650, speed = 90 }) {
   );
 }
 
-const Hero = () => {
+const Hero = ({ onOpenResume }) => {
   const reduce = useReducedMotion();
 
   return (
@@ -429,10 +438,11 @@ const Hero = () => {
           <Magnetic strength={0.28} maxOffset={8}>
             <button
               type="button"
-              className="btn-ghost mono"
-              onClick={() => scrollToSection('about')}
+              className="btn-ghost resume-trigger mono"
+              onClick={onOpenResume}
             >
-              About Me
+              <i className="fas fa-download" aria-hidden="true"></i>
+              <span>Resume</span>
             </button>
           </Magnetic>
         </div>
@@ -494,7 +504,6 @@ const PROJECT_ORDER = [
   'nagman-instruments',
   'gandhimathi-constructions',
   'sai-marriage-catering',
-  'seo-automation',
 ];
 
 const projectIcon = (p) => {
@@ -533,16 +542,19 @@ const Projects = ({ onSelect }) => {
   const total = ordered.length;
   const [active, setActive] = useState(0);
   const [dir, setDir] = useState(1);
+  const [swipedOnce, setSwipedOnce] = useState(false);
   const drag = useRef({ down: false, x: 0, y: 0, moved: false, pid: null });
   const suppressClick = useRef(false);
   const [dragX, setDragX] = useState(0);
 
   const go = (nextDir) => {
+    setSwipedOnce(true);
     setDir(nextDir);
     setActive((i) => (i + nextDir + total) % total);
   };
   const goTo = (i) => {
     if (i === active) return;
+    setSwipedOnce(true);
     const forward = (i - active + total) % total;
     const backward = (active - i + total) % total;
     setDir(forward <= backward ? 1 : -1);
@@ -641,14 +653,6 @@ const Projects = ({ onSelect }) => {
     ? { duration: 0.2 }
     : { type: 'spring', stiffness: 260, damping: 28, mass: 0.9 };
 
-  const activeProject = ordered[active];
-  const activeReport = activeProject ? getReport(activeProject) : null;
-  const activeShots = activeReport
-    ? activeReport.reduce((a, s) => a + s.images.length, 0)
-    : 0;
-  const activeSections = activeReport ? activeReport.length : 0;
-  const activeHasLive = Boolean(activeProject?.liveUrl);
-
   return (
     <section id="projects" className="projects">
       <RevealDiv>
@@ -666,104 +670,174 @@ const Projects = ({ onSelect }) => {
             aria-roledescription="carousel"
             aria-label="Project showcase"
           >
-            <AnimatePresence mode="wait" initial={false} custom={dir}>
-              <motion.article
-                key={activeProject.slug}
-                custom={dir}
-                className="mobile-project-card"
-                initial={
-                  reduce
-                    ? { opacity: 0 }
-                    : { opacity: 0, x: dir >= 0 ? 36 : -36 }
-                }
-                animate={{ opacity: 1, x: 0 }}
-                exit={
-                  reduce
-                    ? { opacity: 0 }
-                    : { opacity: 0, x: dir >= 0 ? -36 : 36 }
-                }
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                drag={reduce ? false : 'x'}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.18}
-                onDragEnd={(_, info) => {
-                  if (info.offset.x < -45 || info.velocity.x < -300) go(1);
-                  else if (info.offset.x > 45 || info.velocity.x > 300) go(-1);
-                }}
-              >
-                <div className="mobile-project-media">
-                  <img
-                    src={activeProject.cardImage}
-                    alt={`${activeProject.title} preview`}
-                    loading="lazy"
-                    draggable="false"
-                  />
-                  <div className="deck-card-media-scrim" aria-hidden="true"></div>
-                  <div className="deck-card-badge mono">
-                    <i className={`fas fa-${projectIcon(activeProject)}`} aria-hidden="true"></i>
-                    <span>
-                      {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-                    </span>
-                  </div>
-                </div>
+            <div
+              className="mobile-deck-stack"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+            >
+              {ordered.map((p, i) => {
+                const depth = (i - active + total) % total;
+                const isFront = depth === 0;
+                const isBack1 = depth === 1;
+                const isBack2 = depth === 2;
+                const isVisible = depth <= 2;
 
-                <div className="mobile-project-body">
-                  <p className="deck-card-category mono">
-                    <span className="purple" aria-hidden="true">//</span> {activeProject.meta}
-                  </p>
-                  <h3 className="mobile-project-title">{activeProject.title}</h3>
-                  <p className="mobile-project-desc gray">{activeProject.desc}</p>
+                const report = getReport(p);
+                const shots = report ? report.reduce((a, s) => a + s.images.length, 0) : 0;
+                const sections = report ? report.length : 0;
+                const hasLive = Boolean(p.liveUrl);
 
-                  <div className="mobile-project-metrics">
-                    {activeProject.metrics.map((m) => (
-                      <div key={m.label} className="deck-metric">
-                        <span className="deck-metric-value mono">{m.value}</span>
-                        <span className="deck-metric-label">{m.label}</span>
+                const anim = reduce
+                  ? {
+                      y: isFront ? 0 : isBack1 ? 12 : 22,
+                      scale: isFront ? 1 : isBack1 ? 0.94 : 0.88,
+                      opacity: isVisible ? (isFront ? 1 : isBack1 ? 0.85 : 0.6) : 0,
+                      x: 0,
+                      rotate: 0,
+                    }
+                  : isFront
+                  ? {
+                      x: dragX * 0.45,
+                      y: 0,
+                      scale: 1,
+                      rotate: dragX * 0.03,
+                      opacity: 1,
+                    }
+                  : isBack1
+                  ? {
+                      x: 0,
+                      y: 14,
+                      scale: 0.94,
+                      rotate: 0,
+                      opacity: 0.88,
+                    }
+                  : isBack2
+                  ? {
+                      x: 0,
+                      y: 27,
+                      scale: 0.88,
+                      rotate: 0,
+                      opacity: 0.62,
+                    }
+                  : {
+                      x: 0,
+                      y: 32,
+                      scale: 0.84,
+                      rotate: 0,
+                      opacity: 0,
+                    };
+
+                const zIndex = total - depth;
+
+                return (
+                  <motion.article
+                    key={p.slug}
+                    className={`mobile-project-card ${isFront ? 'is-front' : 'is-behind'}`}
+                    animate={anim}
+                    transition={
+                      reduce
+                        ? { duration: 0.16 }
+                        : { type: 'spring', stiffness: 290, damping: 26, mass: 0.85 }
+                    }
+                    style={{
+                      zIndex,
+                      transformOrigin: 'bottom center',
+                      pointerEvents: isVisible ? 'auto' : 'none',
+                    }}
+                    aria-hidden={!isFront}
+                    onClick={() => {
+                      if (suppressClick.current) return;
+                      if (isFront) {
+                        if (hasLive) window.open(p.liveUrl, '_blank', 'noopener,noreferrer');
+                        else onSelect(p);
+                      } else if (isVisible) {
+                        go(depth);
+                      }
+                    }}
+                  >
+                    <div className="mobile-project-media">
+                      <img
+                        src={p.cardImage}
+                        alt={`${p.title} preview`}
+                        loading="lazy"
+                        draggable="false"
+                      />
+                      <div className="deck-card-media-scrim" aria-hidden="true"></div>
+                      <div className="deck-card-badge mono">
+                        <i className={`fas fa-${projectIcon(p)}`} aria-hidden="true"></i>
+                        <span>
+                          {String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                        </span>
                       </div>
-                    ))}
-                  </div>
+                    </div>
 
-                  <div className="mobile-project-foot">
-                    {activeReport ? (
-                      <span className="deck-report-meta mono gray">
-                        <i className="fas fa-file-lines" aria-hidden="true"></i>
-                        {`${activeSections} sections · ${activeShots} shots`}
-                      </span>
-                    ) : activeHasLive ? (
-                      <span className="deck-report-meta mono gray">
-                        <i className="fas fa-globe" aria-hidden="true"></i>
-                        Live project
-                      </span>
-                    ) : (
-                      <span className="deck-report-meta mono gray">
-                        <i className="fas fa-file-lines" aria-hidden="true"></i>
-                        Report coming soon
-                      </span>
-                    )}
-                    {activeHasLive ? (
-                      <a
-                        className="deck-view-btn mobile-view-btn mono"
-                        href={activeProject.liveUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        aria-label={`Open live site for ${activeProject.title}`}
-                      >
-                        Live Site <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        className="deck-view-btn mobile-view-btn mono"
-                        onClick={() => onSelect(activeProject)}
-                        aria-label={`View SEO report for ${activeProject.title}`}
-                      >
-                        View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </motion.article>
-            </AnimatePresence>
+                    <div className="mobile-project-body">
+                      <p className="deck-card-category mono">
+                        <span className="purple" aria-hidden="true">//</span> {p.meta}
+                      </p>
+                      <h3 className="mobile-project-title">{p.title}</h3>
+                      <p className="mobile-project-desc gray">{p.desc}</p>
+
+                      <div className="mobile-project-metrics">
+                        {p.metrics.map((m) => (
+                          <div key={m.label} className="deck-metric">
+                            <span className="deck-metric-value mono">{m.value}</span>
+                            <span className="deck-metric-label">{m.label}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="mobile-project-foot">
+                        {report ? (
+                          <span className="deck-report-meta mono gray">
+                            <i className="fas fa-file-lines" aria-hidden="true"></i>
+                            {`${sections} sections · ${shots} shots`}
+                          </span>
+                        ) : hasLive ? (
+                          <span className="deck-report-meta mono gray">
+                            <i className="fas fa-globe" aria-hidden="true"></i>
+                            Live project
+                          </span>
+                        ) : (
+                          <span className="deck-report-meta mono gray">
+                            <i className="fas fa-file-lines" aria-hidden="true"></i>
+                            Report coming soon
+                          </span>
+                        )}
+                        {hasLive ? (
+                          <a
+                            className="deck-view-btn mobile-view-btn mono"
+                            href={p.liveUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            onClick={(e) => e.stopPropagation()}
+                            tabIndex={isFront ? 0 : -1}
+                            aria-label={`Open live site for ${p.title}`}
+                          >
+                            Live Site <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            className="deck-view-btn mobile-view-btn mono"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelect(p);
+                            }}
+                            tabIndex={isFront ? 0 : -1}
+                            aria-label={`View SEO report for ${p.title}`}
+                          >
+                            View Report <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
           </div>
         ) : (
           <div className="deck-stage-wrap">
@@ -949,9 +1023,53 @@ const Projects = ({ onSelect }) => {
           </button>
         </div>
 
-        <p className="deck-hint mono gray" aria-hidden="true">
-          <i className="fas fa-arrows-left-right"></i> {isMobile ? 'swipe card or tap arrows' : 'drag or use arrows'}
-        </p>
+        {isMobile ? (
+          <AnimatePresence mode="wait">
+            {!swipedOnce && (
+              <motion.div
+                key="swipe-demo"
+                className="mobile-swipe-demo mono"
+                aria-hidden="true"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <span className="mobile-swipe-track">
+                  <i className="fas fa-chevron-left mobile-swipe-chevron" aria-hidden="true"></i>
+                  <motion.span
+                    className="mobile-swipe-hand"
+                    animate={
+                      reduce
+                        ? undefined
+                        : {
+                            x: [-14, 14, -14],
+                            rotate: [-10, 10, -10],
+                          }
+                    }
+                    transition={
+                      reduce
+                        ? undefined
+                        : {
+                            duration: 1.9,
+                            repeat: Infinity,
+                            ease: 'easeInOut',
+                          }
+                    }
+                  >
+                    <i className="fas fa-hand-pointer" aria-hidden="true"></i>
+                  </motion.span>
+                  <i className="fas fa-chevron-right mobile-swipe-chevron" aria-hidden="true"></i>
+                </span>
+                <span className="mobile-swipe-label">Swipe cards to explore</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        ) : (
+          <p className="deck-hint mono gray" aria-hidden="true">
+            <i className="fas fa-arrows-left-right"></i> drag or use arrows
+          </p>
+        )}
       </div>
     </section>
   );
@@ -1124,6 +1242,189 @@ const ProjectModal = ({ project, onClose }) => {
               Full report screenshots for this project are being compiled.
             </p>
           )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+const ResumeModal = ({ onClose }) => {
+  const reduce = useReducedMotion();
+  const closeRef = useRef(null);
+  const clientProjects = projects.filter((p) => p.slug !== 'seo-automation');
+
+  useEffect(() => {
+    const previousFocus = document.activeElement;
+    closeRef.current?.focus({ preventScroll: true });
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      className="project-modal-backdrop"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduce ? 0.1 : 0.22 }}
+      onClick={onClose}
+    >
+      <motion.div
+        className="project-modal resume-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${profile.fullName} resume`}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.98 }}
+        transition={
+          reduce
+            ? { duration: 0.12 }
+            : { type: 'spring', stiffness: 320, damping: 30 }
+        }
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="project-modal-head">
+          <div className="project-modal-headtext">
+            <h3 className="project-modal-title">{profile.fullName} — Resume</h3>
+            <p className="project-modal-meta mono gray">
+              {profile.role} · {profile.company} · {profile.city}, India
+            </p>
+          </div>
+          <div className="project-modal-head-actions">
+            <Magnetic strength={0.22} maxOffset={5}>
+              <a
+                className="project-modal-close resume-action-view mono"
+                href={resume.url}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                <i className="fas fa-eye" aria-hidden="true"></i>
+                <span>View PDF</span>
+              </a>
+            </Magnetic>
+            <Magnetic strength={0.22} maxOffset={5}>
+              <a
+                className="resume-action-download mono"
+                href={resume.url}
+                download={resume.fileName}
+              >
+                <i className="fas fa-download" aria-hidden="true"></i>
+                <span>Download</span>
+              </a>
+            </Magnetic>
+            <Magnetic strength={0.25} maxOffset={5}>
+              <button
+                ref={closeRef}
+                type="button"
+                className="project-modal-close mono"
+                onClick={onClose}
+                aria-label="Close resume"
+              >
+                esc <i className="fas fa-xmark" aria-hidden="true"></i>
+              </button>
+            </Magnetic>
+          </div>
+        </div>
+
+        <div className="project-modal-body resume-body">
+          <div className="resume-sheet">
+            <div className="resume-contact-strip mono gray">
+              <span><i className="fas fa-location-dot purple" aria-hidden="true"></i> {profile.city}, India</span>
+              <span><i className="fas fa-envelope purple" aria-hidden="true"></i> {contact.email}</span>
+              <a href={contact.socials[1].href} target="_blank" rel="noreferrer">
+                <i className="fab fa-linkedin-in purple" aria-hidden="true"></i> LinkedIn
+              </a>
+            </div>
+
+            <section className="resume-section">
+              <h4 className="resume-section-title mono"><span className="purple">#</span>Profile</h4>
+              <p className="resume-text gray">{about.paragraphs.slice(0, 3).join(' ')}</p>
+            </section>
+
+            <section className="resume-section">
+              <h4 className="resume-section-title mono"><span className="purple">#</span>Experience</h4>
+              <div className="resume-list">
+                {experience.map((job) => (
+                  <div key={job.org} className="resume-item">
+                    <div className="resume-item-head">
+                      <strong>{job.role} — {job.org}</strong>
+                      <span className="mono gray">{job.period} · {job.duration}</span>
+                    </div>
+                    <p className="resume-item-sub gray">{job.type} · {job.workMode} · {job.location}</p>
+                    {job.tags.length > 0 && (
+                      <p className="resume-item-tags gray">{job.tags.join(' · ')}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="resume-section">
+              <h4 className="resume-section-title mono"><span className="purple">#</span>Skills &amp; Tools</h4>
+              <div className="resume-skills-grid">
+                {skills.groups.map((g) => (
+                  <div key={g.title} className="resume-skill-block">
+                    <strong className="mono">{g.title}</strong>
+                    <p className="gray">{g.items.join(', ')}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="resume-tools-line gray">
+                <strong className="mono">Tools:</strong>{' '}
+                {[...tools.google, ...tools.seo].map((t) => t.name).join(' · ')} · Looker Studio
+              </p>
+            </section>
+
+            <section className="resume-section">
+              <h4 className="resume-section-title mono"><span className="purple">#</span>Key Projects</h4>
+              <div className="resume-list">
+                {automationProjects.map((a) => (
+                  <div key={a.slug} className="resume-item">
+                    <div className="resume-item-head">
+                      <strong>{a.title}</strong>
+                      <span className="mono purple-bright">{a.domain}</span>
+                    </div>
+                    <p className="resume-text gray">{a.desc}</p>
+                  </div>
+                ))}
+                {clientProjects.map((p) => (
+                  <div key={p.slug} className="resume-item">
+                    <div className="resume-item-head">
+                      <strong>{p.title}</strong>
+                      <span className="mono gray">{p.meta}</span>
+                    </div>
+                    <p className="resume-text gray">{p.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="resume-section">
+              <h4 className="resume-section-title mono"><span className="purple">#</span>Education</h4>
+              {education.map((e) => (
+                <div key={e.org} className="resume-item">
+                  <div className="resume-item-head">
+                    <strong>{e.degree}, {e.field}</strong>
+                    <span className="mono purple-bright">{e.score}</span>
+                  </div>
+                  <p className="resume-item-sub gray">{e.org} · {e.period}</p>
+                </div>
+              ))}
+            </section>
+          </div>
         </div>
       </motion.div>
     </motion.div>
