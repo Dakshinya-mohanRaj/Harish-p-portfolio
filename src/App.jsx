@@ -14,6 +14,7 @@ import Magnetic from './components/Magnetic';
 import Experience from './components/Experience';
 import Education from './components/Education';
 import Tools from './components/Tools';
+import AutomationProjects from './components/AutomationProjects';
 import useScrollSpy from './hooks/useScrollSpy';
 import {
   about,
@@ -100,6 +101,7 @@ const App = () => {
           <Skills />
           <Tools />
           <Projects onSelect={setActiveProject} />
+          <AutomationProjects />
           <Education />
           <Contact />
         </main>
@@ -1183,6 +1185,7 @@ const HIGHLIGHT_PHRASES = [
   '2 years of experience',
   'traditional SEO',
   'organic traffic',
+  'Automation',
   'Webdoux Pvt. Ltd.',
   'SEO Analyst',
   'organic growth',

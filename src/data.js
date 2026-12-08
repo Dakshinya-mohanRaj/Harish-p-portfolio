@@ -223,6 +223,48 @@ export const projects = [
   },
 ];
 
+/* SEO Automation projects displayed in the dedicated section below Projects.
+   Add additional objects to this array as you share each project. */
+export const automationProjects = [
+  {
+    slug: 'seo-newsroom',
+    icon: 'newspaper',
+    category: 'Automated SEO Media & Audit Platform',
+    status: 'Live',
+    title: 'SEO Newsroom',
+    domain: 'seonewsroom.in',
+    image: '/projects/seonewsroom-home.jpg',
+    desc: 'Automated daily SEO news and Google Algorithm Update intelligence platform (English & Tamil), paired with a 10-pillar technical SEO audit engine with PDF/Word export and 36 free browser-based SEO utilities.',
+    steps: [
+      'Algorithm & News Feed',
+      'Automated Content & AEO/GEO',
+      'JSON-LD & Sitemap Sync',
+      'Vercel Edge Publish',
+    ],
+    apis: [
+      '/api/tools/audit',
+      '/api/search',
+      '/api/subscribe',
+      '/api/media/[id]',
+    ],
+    metrics: [
+      { label: 'Free SEO Tools', value: '36' },
+      { label: 'Indexed URLs', value: '217+' },
+      { label: 'Audit Pillars', value: '10' },
+    ],
+    tags: [
+      'Next.js App Router',
+      'React',
+      'Tailwind CSS',
+      'Vercel',
+      'JSON-LD Schema',
+      'Blog Automation',
+    ],
+    link: 'https://seonewsroom.in/',
+    linkLabel: 'Visit Live Site',
+  },
+];
+
 /* `logo` is optional: drop a file at public/logos/<name>.png and set the
    path to show it. Left empty, the card falls back to a numbered marker. */
 export const experience = [
@@ -269,6 +311,7 @@ export const navLinks = [
   { label: 'skills', href: '#skills' },
   { label: 'tools', href: '#tools' },
   { label: 'projects', href: '#projects' },
+  { label: 'automation', href: '#seo-automation' },
   { label: 'contacts', href: '#contact' },
 ];
 
