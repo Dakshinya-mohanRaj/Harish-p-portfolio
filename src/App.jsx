@@ -23,6 +23,7 @@ import {
   education,
   experience,
   footer,
+  getExperienceDuration,
   getReport,
   hero,
   navLinks,
@@ -71,11 +72,52 @@ const ScrollProgressBar = () => {
   );
 };
 
+function useModalHistory(modalKey, onDismiss) {
+  useEffect(() => {
+    if (!modalKey) return undefined;
+
+    if (window.history.state?.modal !== modalKey) {
+      window.history.pushState(
+        { ...(window.history.state || {}), modal: modalKey },
+        ''
+      );
+    }
+
+    const onPopState = () => {
+      if (window.history.state?.modal !== modalKey) {
+        onDismiss();
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [modalKey, onDismiss]);
+
+  return useCallback(() => {
+    if (modalKey && window.history.state?.modal === modalKey) {
+      window.history.back();
+    } else {
+      onDismiss();
+    }
+  }, [modalKey, onDismiss]);
+}
+
 const App = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
   const [resumeOpen, setResumeOpen] = useState(false);
+
+  const clearProject = useCallback(() => setActiveProject(null), []);
+  const clearResume = useCallback(() => setResumeOpen(false), []);
+  const closeProject = useModalHistory(
+    activeProject ? `project:${activeProject.slug}` : null,
+    clearProject
+  );
+  const closeResume = useModalHistory(
+    resumeOpen ? 'resume' : null,
+    clearResume
+  );
 
   const activeSection = useScrollSpy(SPY_IDS, NAV_OFFSET);
 
@@ -117,11 +159,11 @@ const App = () => {
             <ProjectModal
               key={activeProject.slug}
               project={activeProject}
-              onClose={() => setActiveProject(null)}
+              onClose={closeProject}
             />
           )}
           {resumeOpen && (
-            <ResumeModal key="resume-modal" onClose={() => setResumeOpen(false)} />
+            <ResumeModal key="resume-modal" onClose={closeResume} />
           )}
         </AnimatePresence>
       </div>
@@ -1357,18 +1399,23 @@ const ResumeModal = ({ onClose }) => {
             <section className="resume-section">
               <h4 className="resume-section-title mono"><span className="purple">#</span>Experience</h4>
               <div className="resume-list">
-                {experience.map((job) => (
+                {experience.map((job) => {
+                  const duration = job.startDate
+                    ? getExperienceDuration(job.startDate)
+                    : job.duration;
+                  return (
                   <div key={job.org} className="resume-item">
                     <div className="resume-item-head">
                       <strong>{job.role} — {job.org}</strong>
-                      <span className="mono gray">{job.period} · {job.duration}</span>
+                      <span className="mono gray">{job.period}{duration ? ` · ${duration}` : ''}</span>
                     </div>
                     <p className="resume-item-sub gray">{job.type} · {job.workMode} · {job.location}</p>
                     {job.tags.length > 0 && (
                       <p className="resume-item-tags gray">{job.tags.join(' · ')}</p>
                     )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
 

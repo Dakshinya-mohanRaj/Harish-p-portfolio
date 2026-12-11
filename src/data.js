@@ -272,6 +272,31 @@ export const automationProjects = [
 
 /* `logo` is optional: drop a file at public/logos/<name>.png and set the
    path to show it. Left empty, the card falls back to a numbered marker. */
+// Centralized experience start date for the current role (used for auto duration).
+export const EXPERIENCE_START_DATE = '2025-07-01';
+
+export function getExperienceDuration(startDate, endDate = new Date()) {
+  const start = new Date(startDate);
+  const end = endDate instanceof Date ? endDate : new Date(endDate);
+  let years = end.getFullYear() - start.getFullYear();
+  let months = end.getMonth() - start.getMonth();
+
+  if (end.getDate() < start.getDate()) {
+    months -= 1;
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  const parts = [];
+  if (years > 0) parts.push(`${years} ${years === 1 ? 'Year' : 'Years'}`);
+  if (months > 0 || parts.length === 0) {
+    parts.push(`${months} ${months === 1 ? 'Month' : 'Months'}`);
+  }
+  return parts.join(' ');
+}
+
 export const experience = [
   {
     role: 'SEO Analyst',
@@ -281,7 +306,7 @@ export const experience = [
     location: 'Chennai, Tamil Nadu, India',
     workMode: 'On-site',
     period: 'Jul 2025 – Present',
-    duration: '1 yr 6 mos',
+    startDate: EXPERIENCE_START_DATE,
     tags: ['On-Page SEO', 'Off-Page SEO', 'Technical SEO', 'Local SEO', 'AEO', 'GEO','WordPress SEO'],
   },
   {

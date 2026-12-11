@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { experience } from '../data';
+import { experience, getExperienceDuration } from '../data';
 import './ExperienceEducation.css';
 
 /* Types a role title out character by character once its card has come in.
@@ -123,7 +123,12 @@ const Experience = () => {
                   <TypeRole text={job.role} start={listIn} delay={260 + i * 320} />
                   <span className="exp-period mono">
                     {job.period}
-                    {job.duration ? <span className="gray"> &middot; {job.duration}</span> : null}
+                    {(() => {
+                      const duration = job.startDate
+                        ? getExperienceDuration(job.startDate)
+                        : job.duration;
+                      return duration ? <span className="gray"> &middot; {duration}</span> : null;
+                    })()}
                   </span>
                 </div>
 
