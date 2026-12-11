@@ -281,7 +281,7 @@ export const experience = [
     location: 'Chennai, Tamil Nadu, India',
     workMode: 'On-site',
     period: 'Jul 2025 – Present',
-    duration: '1 yr 4 mos',
+    duration: '1 yr 6 mos',
     tags: ['On-Page SEO', 'Off-Page SEO', 'Technical SEO', 'Local SEO', 'AEO', 'GEO','WordPress SEO'],
   },
   {
