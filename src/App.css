@@ -2728,123 +2728,72 @@
   outline-offset: 2px;
 }
 
-.resume-sheet {
+.resume-modal {
+  max-width: 920px;
+}
+
+.resume-body {
+  padding: 16px 22px 22px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
 }
 
-.resume-contact-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  padding: 12px 14px;
+.resume-pdf-frame {
+  width: 100%;
+  height: min(72svh, 760px);
+  border: 1px solid rgba(139, 56, 164, 0.28);
   border-radius: 10px;
-  background: rgba(139, 56, 164, 0.08);
-  border: 1px solid rgba(139, 56, 164, 0.22);
-  font-size: 0.78rem;
+  background: #141218;
 }
 
-.resume-contact-strip span,
-.resume-contact-strip a {
+.resume-mobile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 28px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(139, 56, 164, 0.28);
+}
+
+.resume-mobile-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-}
-
-.resume-contact-strip a:hover {
-  color: var(--white);
-}
-
-.resume-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.resume-section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--white);
-}
-
-.resume-section-title::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(139, 56, 164, 0.4), transparent);
-}
-
-.resume-text {
-  font-size: 0.88rem;
-  line-height: 1.68;
-}
-
-.resume-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.resume-item {
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.resume-item-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 0.9rem;
-  color: var(--white);
-}
-
-.resume-item-head span {
-  font-size: 0.76rem;
-}
-
-.resume-item-sub,
-.resume-item-tags {
-  font-size: 0.8rem;
-  line-height: 1.5;
-}
-
-.resume-skills-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.resume-skill-block {
-  padding: 11px 13px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.resume-skill-block strong {
-  display: block;
-  font-size: 0.78rem;
+  justify-content: center;
+  font-size: 24px;
   color: var(--main-bright);
+  background: rgba(139, 56, 164, 0.16);
+  border: 1px solid rgba(192, 132, 252, 0.36);
+}
+
+.resume-mobile-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--white);
   margin-bottom: 4px;
 }
 
-.resume-skill-block p,
-.resume-tools-line {
-  font-size: 0.8rem;
+.resume-mobile-sub {
+  font-size: 13px;
   line-height: 1.55;
+  max-width: 300px;
+}
+
+.resume-mobile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.resume-mobile-btn {
+  width: 100%;
+  justify-content: center;
 }
 
 @media (max-width: 640px) {
@@ -2857,8 +2806,8 @@
     justify-content: flex-start;
   }
 
-  .resume-skills-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .resume-body {
+    padding: 16px;
   }
 }
 

@@ -18,12 +18,8 @@ import AutomationProjects from './components/AutomationProjects';
 import useScrollSpy from './hooks/useScrollSpy';
 import {
   about,
-  automationProjects,
   contact,
-  education,
-  experience,
   footer,
-  getExperienceDuration,
   getReport,
   hero,
   navLinks,
@@ -32,7 +28,6 @@ import {
   quote,
   resume,
   skills,
-  tools,
 } from './data';
 
 const NAV_OFFSET = 72;
@@ -1292,8 +1287,8 @@ const ProjectModal = ({ project, onClose }) => {
 
 const ResumeModal = ({ onClose }) => {
   const reduce = useReducedMotion();
+  const isMobile = useIsMobile(768);
   const closeRef = useRef(null);
-  const clientProjects = projects.filter((p) => p.slug !== 'seo-automation');
 
   useEffect(() => {
     const previousFocus = document.activeElement;
@@ -1342,7 +1337,7 @@ const ResumeModal = ({ onClose }) => {
           <div className="project-modal-headtext">
             <h3 className="project-modal-title">{profile.fullName} — Resume</h3>
             <p className="project-modal-meta mono gray">
-              {profile.role} · {profile.company} · {profile.city}, India
+              {profile.role} · {profile.company} · {resume.fileName}
             </p>
           </div>
           <div className="project-modal-head-actions">
@@ -1353,8 +1348,8 @@ const ResumeModal = ({ onClose }) => {
                 target="_blank"
                 rel="noreferrer noopener"
               >
-                <i className="fas fa-eye" aria-hidden="true"></i>
-                <span>View PDF</span>
+                <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                <span>Open PDF</span>
               </a>
             </Magnetic>
             <Magnetic strength={0.22} maxOffset={5}>
@@ -1382,96 +1377,44 @@ const ResumeModal = ({ onClose }) => {
         </div>
 
         <div className="project-modal-body resume-body">
-          <div className="resume-sheet">
-            <div className="resume-contact-strip mono gray">
-              <span><i className="fas fa-location-dot purple" aria-hidden="true"></i> {profile.city}, India</span>
-              <span><i className="fas fa-envelope purple" aria-hidden="true"></i> {contact.email}</span>
-              <a href={contact.socials[1].href} target="_blank" rel="noreferrer">
-                <i className="fab fa-linkedin-in purple" aria-hidden="true"></i> LinkedIn
-              </a>
+          {isMobile ? (
+            <div className="resume-mobile-card">
+              <span className="resume-mobile-icon" aria-hidden="true">
+                <i className="fas fa-file-pdf"></i>
+              </span>
+              <div className="resume-mobile-info">
+                <h4 className="resume-mobile-name">{resume.fileName}</h4>
+                <p className="gray resume-mobile-sub">
+                  Open the original uploaded PDF in your viewer or download a copy.
+                </p>
+              </div>
+              <div className="resume-mobile-actions">
+                <a
+                  className="btn-primary mono resume-mobile-btn"
+                  href={resume.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <i className="fas fa-eye" aria-hidden="true"></i>
+                  <span>Open Resume PDF</span>
+                </a>
+                <a
+                  className="btn-ghost mono resume-mobile-btn"
+                  href={resume.url}
+                  download={resume.fileName}
+                >
+                  <i className="fas fa-download" aria-hidden="true"></i>
+                  <span>Download PDF</span>
+                </a>
+              </div>
             </div>
-
-            <section className="resume-section">
-              <h4 className="resume-section-title mono"><span className="purple">#</span>Profile</h4>
-              <p className="resume-text gray">{about.paragraphs.slice(0, 3).join(' ')}</p>
-            </section>
-
-            <section className="resume-section">
-              <h4 className="resume-section-title mono"><span className="purple">#</span>Experience</h4>
-              <div className="resume-list">
-                {experience.map((job) => {
-                  const duration = job.startDate
-                    ? getExperienceDuration(job.startDate)
-                    : job.duration;
-                  return (
-                  <div key={job.org} className="resume-item">
-                    <div className="resume-item-head">
-                      <strong>{job.role} — {job.org}</strong>
-                      <span className="mono gray">{job.period}{duration ? ` · ${duration}` : ''}</span>
-                    </div>
-                    <p className="resume-item-sub gray">{job.type} · {job.workMode} · {job.location}</p>
-                    {job.tags.length > 0 && (
-                      <p className="resume-item-tags gray">{job.tags.join(' · ')}</p>
-                    )}
-                  </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section className="resume-section">
-              <h4 className="resume-section-title mono"><span className="purple">#</span>Skills &amp; Tools</h4>
-              <div className="resume-skills-grid">
-                {skills.groups.map((g) => (
-                  <div key={g.title} className="resume-skill-block">
-                    <strong className="mono">{g.title}</strong>
-                    <p className="gray">{g.items.join(', ')}</p>
-                  </div>
-                ))}
-              </div>
-              <p className="resume-tools-line gray">
-                <strong className="mono">Tools:</strong>{' '}
-                {[...tools.google, ...tools.seo].map((t) => t.name).join(' · ')} · Looker Studio
-              </p>
-            </section>
-
-            <section className="resume-section">
-              <h4 className="resume-section-title mono"><span className="purple">#</span>Key Projects</h4>
-              <div className="resume-list">
-                {automationProjects.map((a) => (
-                  <div key={a.slug} className="resume-item">
-                    <div className="resume-item-head">
-                      <strong>{a.title}</strong>
-                      <span className="mono purple-bright">{a.domain}</span>
-                    </div>
-                    <p className="resume-text gray">{a.desc}</p>
-                  </div>
-                ))}
-                {clientProjects.map((p) => (
-                  <div key={p.slug} className="resume-item">
-                    <div className="resume-item-head">
-                      <strong>{p.title}</strong>
-                      <span className="mono gray">{p.meta}</span>
-                    </div>
-                    <p className="resume-text gray">{p.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="resume-section">
-              <h4 className="resume-section-title mono"><span className="purple">#</span>Education</h4>
-              {education.map((e) => (
-                <div key={e.org} className="resume-item">
-                  <div className="resume-item-head">
-                    <strong>{e.degree}, {e.field}</strong>
-                    <span className="mono purple-bright">{e.score}</span>
-                  </div>
-                  <p className="resume-item-sub gray">{e.org} · {e.period}</p>
-                </div>
-              ))}
-            </section>
-          </div>
+          ) : (
+            <iframe
+              className="resume-pdf-frame"
+              src={`${resume.url}#view=FitH`}
+              title={`${profile.fullName} Resume PDF`}
+            />
+          )}
         </div>
       </motion.div>
     </motion.div>
