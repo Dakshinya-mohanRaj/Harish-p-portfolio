@@ -8,7 +8,7 @@ import {
   useSpring,
 } from 'framer-motion';
 import './App.css';
-import heroImg from './assets/hero.jpeg';
+import heroImg from './assets/hero.png';
 import RevealDiv from './components/Reveal';
 import Magnetic from './components/Magnetic';
 import Experience from './components/Experience';
@@ -510,7 +510,7 @@ const Hero = ({ onOpenResume }) => {
               alt={profile.fullName}
               draggable="false"
               onError={(e) => {
-                e.target.src = '/hero.jpeg';
+                e.target.src = '/hero.png';
               }}
             />
           </div>
